@@ -1,6 +1,7 @@
 mod api_client;
 mod app;
 mod cache_service;
+#[cfg(feature = "frdm")]
 mod frdm_service;
 mod history;
 mod jds_request;

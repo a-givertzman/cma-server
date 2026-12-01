@@ -16,7 +16,9 @@ mod cache;
 pub use cache::*;
 pub mod diagnosis;
 // By Anton Lobanov 6.07.2026 FRDM disabled for GAZ-192103-release-with-registrator
+#[cfg(feature = "frdm")]
 mod frdm_service;
+#[cfg(feature = "frdm")]
 pub use frdm_service::*;
 pub mod history;
 mod modbus_tcp;
@@ -31,9 +33,13 @@ mod virtual_device;
 pub use virtual_device::*;
 mod services_factory;
 pub use services_factory::*;
+#[cfg(feature = "wear")]
 mod wear_monitor;
+#[cfg(feature = "wear")]
 pub use wear_monitor::*;
+#[cfg(feature = "vibro")]
 mod vibro_monitor;
+#[cfg(feature = "vibro")]
 pub use vibro_monitor::*;
 mod event_values;
 pub use event_values::*;

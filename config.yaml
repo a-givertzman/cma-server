@@ -1503,7 +1503,7 @@ service ProfinetClient ied14:
             # filters:
             #     threshold: 10.0
             #     factor: 0.0
-        point Crane.Reserve2: 
+        point Crane.BoomExtension: 
             type: Real
             address:
                 offset: 72

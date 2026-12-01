@@ -10,6 +10,9 @@ build = "build.rs"
 # Used for `Plot` service and `fnPlot` function only
 plot = ["dep:winit"]
 ui = ["dep:winit", "dep:egui", "dep:egui_plot", "dep:eframe"]
+frdm = ["dep:frdm-tools"]
+wear = ["dep:wear-core"]
+vibro = ["dep:vibro-core"]
 
 [dependencies]
 log = "^0.4"
@@ -30,11 +33,11 @@ sal-sync = { tag = "0.3.2", git = "https://github.com/a-givertzman/rust-sal-sync
 #
 # By Anton Lobanov 6.07.2026 FRDM disabled for GAZ-192103-release-with-registrator
 # Диагностика каната по изображению
-frdm-tools = { tag = "0.2.1", git = "https://github.com/Minyewoo/frdm-server.git" }
+frdm-tools = { tag = "0.2.1", git = "https://github.com/Minyewoo/frdm-server.git", optional = true }
 #
 # sal-wear | Износ и Вибро-Диагностика
-wear-core = { tag = "0.1.0", git = "https://github.com/a-givertzman/sal-wear.git" }
-vibro-core = { tag = "0.1.0", git = "https://github.com/a-givertzman/sal-wear.git" }
+wear-core = { tag = "0.1.0", git = "https://github.com/a-givertzman/sal-wear.git", optional = true }
+vibro-core = { tag = "0.1.0", git = "https://github.com/a-givertzman/sal-wear.git", optional = true }
 
 
 #
