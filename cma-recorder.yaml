@@ -7,14 +7,14 @@ service Task RecorderTask:
         /App/MultiQueue:                    # - multicast subscription to the MultiQueue
             Inf:                            # - on points having Cot::Inf
                 - /App/ied13/db905_visual_data_fast/Winch1.LoadR0
-                - /App/ied13/db905_visual_data_fast/Winch2.LoadR0
-                - /App/ied13/db905_visual_data_fast/Winch3.LoadR0
+                # - /App/ied13/db905_visual_data_fast/Winch2.LoadR0
+                # - /App/ied13/db905_visual_data_fast/Winch3.LoadR0
                 - /App/ied14/db906_visual_data/Winch1.Load
-                - /App/ied14/db906_visual_data/Winch2.Load
-                - /App/ied14/db906_visual_data/Winch3.Load
+                # - /App/ied14/db906_visual_data/Winch2.Load
+                # - /App/ied14/db906_visual_data/Winch3.Load
                 - /App/ied14/db906_visual_data/Winch1.SWLProtection
-                - /App/ied14/db906_visual_data/Winch2.SWLProtection
-                - /App/ied14/db906_visual_data/Winch3.SWLProtection
+                # - /App/ied14/db906_visual_data/Winch2.SWLProtection
+                # - /App/ied14/db906_visual_data/Winch3.SWLProtection
                 - /App/ied14/db906_visual_data/CraneMode.AOPS
                 - /App/ied14/db906_visual_data/CraneMode.MOPS
 
@@ -28,12 +28,12 @@ service Task RecorderTask:
         input: point real '/App/ied13/db905_visual_data_fast/Winch1.LoadR0' status ok # default 100000
     #
     # The nominal load of the Winch2, Ton
-    let winch2LoadNom:
-        input: point real '/App/ied13/db905_visual_data_fast/Winch2.LoadR0' status ok # default 100000
+    # let winch2LoadNom:
+    #     input: point real '/App/ied13/db905_visual_data_fast/Winch2.LoadR0' status ok # default 100000
     #
     # The nominal load of the Winch3, Ton
-    let winch3LoadNom:
-        input: point real '/App/ied13/db905_visual_data_fast/Winch3.LoadR0' status ok # default 100000
+    # let winch3LoadNom:
+    #     input: point real '/App/ied13/db905_visual_data_fast/Winch3.LoadR0' status ok # default 100000
     #
     # The nominal load of the crane, Ton
     let craneLoad:
@@ -44,24 +44,24 @@ service Task RecorderTask:
         input: point real '/App/ied14/db906_visual_data/Winch1.Load' status ok default 0.0
     #
     # The nominal load of the Winch2, Ton
-    let winch2Load:
-        input: point real '/App/ied14/db906_visual_data/Winch2.Load' status ok default 0.0
+    # let winch2Load:
+    #     input: point real '/App/ied14/db906_visual_data/Winch2.Load' status ok default 0.0
     #
     # The nominal load of the Winch3, Ton
-    let winch3Load:
-        input: point real '/App/ied14/db906_visual_data/Winch3.Load' status ok default 0.0
+    # let winch3Load:
+    #     input: point real '/App/ied14/db906_visual_data/Winch3.Load' status ok default 0.0
     #
     #
     let winch1LoadLimiterTrip:
         input: point bool '/App/ied14/db906_visual_data/Winch1.SWLProtection' status ok default false
     #
     #
-    let winch2LoadLimiterTrip:
-        input: point bool '/App/ied14/db906_visual_data/Winch2.SWLProtection' status ok default false
+    # let winch2LoadLimiterTrip:
+    #     input: point bool '/App/ied14/db906_visual_data/Winch2.SWLProtection' status ok default false
     #
     #
-    let winch3LoadLimiterTrip:
-        input: point bool '/App/ied14/db906_visual_data/Winch3.SWLProtection' status ok default false
+    # let winch3LoadLimiterTrip:
+    #     input: point bool '/App/ied14/db906_visual_data/Winch3.SWLProtection' status ok default false
     #
     # Crane AOPS triggered
     let craneAopsTriggered:
@@ -82,15 +82,15 @@ service Task RecorderTask:
             input1: winch1Load
             input2: winch1LoadNom
     # Winch2 load in relative units
-    let winch2LoadRelative:
-        input fn Div:
-            input1: winch2Load
-            input2: winch2LoadNom
+    # let winch2LoadRelative:
+    #     input fn Div:
+    #         input1: winch2Load
+    #         input2: winch2LoadNom
     # Winch3 load in relative units
-    let winch3LoadRelative:
-        input fn Div:
-            input1: winch3Load
-            input2: winch3LoadNom
+    # let winch3LoadRelative:
+    #     input fn Div:
+    #         input1: winch3Load
+    #         input2: winch3LoadNom
     #
     # 5 % of the nominal crane load - used for Op Cycle detection
     let opCycleThreshold:
@@ -101,14 +101,14 @@ service Task RecorderTask:
         input fn Mul:
             input1: const real 0.05
             input2: winch1LoadNom
-    let winch2OpCycleThreshold:
-        input fn Mul:
-            input1: const real 0.05
-            input2: winch2LoadNom
-    let winch3OpCycleThreshold:
-        input fn Mul:
-            input1: const real 0.05
-            input2: winch3LoadNom
+    # let winch2OpCycleThreshold:
+    #     input fn Mul:
+    #         input1: const real 0.05
+    #         input2: winch2LoadNom
+    # let winch3OpCycleThreshold:
+    #     input fn Mul:
+    #         input1: const real 0.05
+    #         input2: winch3LoadNom
     let craneIsActive:
         input fn TimerOffDelay:
             delay: 5000ms
@@ -129,26 +129,26 @@ service Task RecorderTask:
                         threshold: winch1OpCycleThreshold
                         input: winch1Load
                     input2: winch1OpCycleThreshold
-    let winch2IsActive:
-        input fn TimerOffDelay:
-            delay: 5000ms
-            input fn TimerOnDelay:
-                delay: 5000ms
-                input fn Ge:
-                    input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
-                        threshold: winch2OpCycleThreshold
-                        input: winch2Load
-                    input2: winch2OpCycleThreshold
-    let winch3IsActive:
-        input fn TimerOffDelay:
-            delay: 5000ms
-            input fn TimerOnDelay:
-                delay: 5000ms
-                input fn Ge:
-                    input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
-                        threshold: winch3OpCycleThreshold
-                        input: winch3Load
-                    input2: winch3OpCycleThreshold
+    # let winch2IsActive:
+    #     input fn TimerOffDelay:
+    #         delay: 5000ms
+    #         input fn TimerOnDelay:
+    #             delay: 5000ms
+    #             input fn Ge:
+    #                 input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
+    #                     threshold: winch2OpCycleThreshold
+    #                     input: winch2Load
+    #                 input2: winch2OpCycleThreshold
+    # let winch3IsActive:
+    #     input fn TimerOffDelay:
+    #         delay: 5000ms
+    #         input fn TimerOnDelay:
+    #             delay: 5000ms
+    #             input fn Ge:
+    #                 input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
+    #                     threshold: winch3OpCycleThreshold
+    #                     input: winch3Load
+    #                 input2: winch3OpCycleThreshold
     #
     # Detect if operating cycle is active (true - isActive, false - isNotActive)
     let opCycleIsActive:
@@ -217,30 +217,30 @@ service Task RecorderTask:
             input2: winch1LoadNom
     #
     # Winch2 Average load in operating cycle, ??? unit ???
-    let winch2CycleAverageLoad:
-        input fn Hold:
-            input fn Average:
-                reset: opCycleIsStarted
-                input: winch2Load   # ??? unit ???
+    # let winch2CycleAverageLoad:
+    #     input fn Hold:
+    #         input fn Average:
+    #             reset: opCycleIsStarted
+    #             input: winch2Load   # ??? unit ???
     #
     # Winch2 Average load in operating cycle in relative units
-    let winch2CycleAverageLoadRelative:
-        input fn Div:
-            input1: winch2CycleAverageLoad
-            input2: winch2LoadNom
+    # let winch2CycleAverageLoadRelative:
+    #     input fn Div:
+    #         input1: winch2CycleAverageLoad
+    #         input2: winch2LoadNom
     #
     # Winch3 Average load in operating cycle, ??? unit ???
-    let winch3CycleAverageLoad:
-        input fn Hold:
-            input fn Average:
-                reset: opCycleIsStarted
-                input: winch3Load   # ??? unit ???
+    # let winch3CycleAverageLoad:
+    #     input fn Hold:
+    #         input fn Average:
+    #             reset: opCycleIsStarted
+    #             input: winch3Load   # ??? unit ???
     #
     # Winch3 Average load in operating cycle in relative units
-    let winch3CycleAverageLoadRelative:
-        input fn Div:
-            input1: winch3CycleAverageLoad
-            input2: winch3LoadNom
+    # let winch3CycleAverageLoadRelative:
+    #     input fn Div:
+    #         input1: winch3CycleAverageLoad
+    #         input2: winch3LoadNom
     #
     # Alarm class of the operating cycle
     # Must be >0 if one of metric is alarmed
@@ -262,10 +262,10 @@ service Task RecorderTask:
                     input2 fn ToInt:
                         input fn Or:
                             input1: winch1LoadLimiterTrip
-                            input2: winch2LoadLimiterTrip
-                            input3: winch3LoadLimiterTrip
+                            # input2: winch2LoadLimiterTrip
+                            # input3: winch3LoadLimiterTrip
                             # Overload > 25 %
-                            input4 fn Ge:
+                            input2 fn Ge:
                                 input1: craneCycleMaxLoad
                                 input2 fn Mul:
                                     input1: const real 1.25
@@ -323,38 +323,38 @@ service Task RecorderTask:
                     key: 'winch1-characteristic-number'
     #
     # winch2-characteristic-number  |  текущее характеристическое число лебедка 2
-    let winch2EigenValue:
-        input fn Retain:
-            enable: opCycleIsDone
-            key: 'winch2-characteristic-number'
-            input fn Add:
-                input1 fn Mul:
-                    input1 fn Pow:
-                        input1 fn Div:
-                            input1: winch2CycleAverageLoad
-                            input2: winch2LoadNom
-                        input2: const real 3.0
-                    input2: craneOperatingCycleSecs
-                input2 fn Retain:
-                    default: const real 0.0
-                    key: 'winch2-characteristic-number'
+    # let winch2EigenValue:
+    #     input fn Retain:
+    #         enable: opCycleIsDone
+    #         key: 'winch2-characteristic-number'
+    #         input fn Add:
+    #             input1 fn Mul:
+    #                 input1 fn Pow:
+    #                     input1 fn Div:
+    #                         input1: winch2CycleAverageLoad
+    #                         input2: winch2LoadNom
+    #                     input2: const real 3.0
+    #                 input2: craneOperatingCycleSecs
+    #             input2 fn Retain:
+    #                 default: const real 0.0
+    #                 key: 'winch2-characteristic-number'
     #
     # winch3-characteristic-number  |  текущее характеристическое число лебедка 3
-    let winch3EigenValue:
-        input fn Retain:
-            enable: opCycleIsDone
-            key: 'winch3-characteristic-number'
-            input fn Add:
-                input1 fn Mul:
-                    input1 fn Pow:
-                        input1 fn Div:
-                            input1: winch3CycleAverageLoad
-                            input2: winch3LoadNom
-                        input2: const real 3.0
-                    input2: craneOperatingCycleSecs
-                input2 fn Retain:
-                    default: const real 0.0
-                    key: 'winch3-characteristic-number'
+    # let winch3EigenValue:
+    #     input fn Retain:
+    #         enable: opCycleIsDone
+    #         key: 'winch3-characteristic-number'
+    #         input fn Add:
+    #             input1 fn Mul:
+    #                 input1 fn Pow:
+    #                     input1 fn Div:
+    #                         input1: winch3CycleAverageLoad
+    #                         input2: winch3LoadNom
+    #                     input2: const real 3.0
+    #                 input2: craneOperatingCycleSecs
+    #             input2 fn Retain:
+    #                 default: const real 0.0
+    #                 key: 'winch3-characteristic-number'
     #
     # Count of Crane cycles in load-range 0.05-0.15
     let craneLoadInRange_0_05_0_15:
@@ -635,286 +635,286 @@ service Task RecorderTask:
             input2 fn Ge:
                 input1: winch1CycleAverageLoadRelative
                 input2: const real 1.25
-    #
-    # Count of Winch2 cycles in load-range 0.05-0.15
-    let winch2LoadInRange_0_05_0_15:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.05
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.15
-    #
-    # Count of Winch2 cycles in load-range 0.15-0.25
-    let winch2LoadInRange_0_15_0_25:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.15
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.25
-    #
-    # Count of Winch2 cycles in load-range 0.25-0.35
-    let winch2LoadInRange_0_25_0_35:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.25
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.35
-    #
-    # Count of Winch2 cycles in load-range 0.35-0.45
-    let winch2LoadInRange_0_35_0_45:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.35
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.45
-    #
-    # Count of Winch2 cycles in load-range 0.45-0.55
-    let winch2LoadInRange_0_45_0_55:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.45
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.55
-    #
-    # Count of Winch2 cycles in load-range 0.55-0.65
-    let winch2LoadInRange_0_55_0_65:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.55
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.65
-    #
-    # Count of Winch2 cycles in load-range 0.65-0.75
-    let winch2LoadInRange_0_65_0_75:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.65
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.75
-    #
-    # Count of Winch2 cycles in load-range 0.75-0.85
-    let winch2LoadInRange_0_75_0_85:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.75
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.85
-    #
-    # Count of Winch2 cycles in load-range 0.85-0.95
-    let winch2LoadInRange_0_85_0_95:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.85
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.95
-    #
-    # Count of Winch2 cycles in load-range 0.95-1.05
-    let winch2LoadInRange_0_95_1_05:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 0.95
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 1.05
-    #
-    # Count of Winch2 cycles in load-range 1.05-1.15
-    let winch2LoadInRange_1_05_1_15:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 1.05
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 1.15
-    #
-    # Count of Winch2 cycles in load-range 1.15-1.25
-    let winch2LoadInRange_1_15_1_25:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 1.15
-            input3 fn Lt:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 1.25
-    #
-    # Count of Winch2 cycles in load-range 1.25-
-    let winch2LoadInRange_1_25:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch2CycleAverageLoadRelative
-                input2: const real 1.25
-    #
-    # Count of Winch3 cycles in load-range 0.05-0.15
-    let winch3LoadInRange_0_05_0_15:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.05
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.15
-    #
-    # Count of Winch3 cycles in load-range 0.15-0.25
-    let winch3LoadInRange_0_15_0_25:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.15
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.25
-    #
-    # Count of Winch3 cycles in load-range 0.25-0.35
-    let winch3LoadInRange_0_25_0_35:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.25
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.35
-    #
-    # Count of Winch3 cycles in load-range 0.35-0.45
-    let winch3LoadInRange_0_35_0_45:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.35
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.45
-    #
-    # Count of Winch3 cycles in load-range 0.45-0.55
-    let winch3LoadInRange_0_45_0_55:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.45
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.55
-    #
-    # Count of Winch3 cycles in load-range 0.55-0.65
-    let winch3LoadInRange_0_55_0_65:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.55
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.65
-    #
-    # Count of Winch3 cycles in load-range 0.65-0.75
-    let winch3LoadInRange_0_65_0_75:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.65
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.75
-    #
-    # Count of Winch3 cycles in load-range 0.75-0.85
-    let winch3LoadInRange_0_75_0_85:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.75
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.85
-    #
-    # Count of Winch3 cycles in load-range 0.85-0.95
-    let winch3LoadInRange_0_85_0_95:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.85
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.95
-    #
-    # Count of Winch3 cycles in load-range 0.95-1.05
-    let winch3LoadInRange_0_95_1_05:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 0.95
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 1.05
-    #
-    # Count of Winch3 cycles in load-range 1.05-1.15
-    let winch3LoadInRange_1_05_1_15:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 1.05
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 1.15
-    #
-    # Count of Winch3 cycles in load-range 1.15-1.25
-    let winch3LoadInRange_1_15_1_25:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 1.15
-            input3 fn Lt:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 1.25
-    #
-    # Count of Winch3 cycles in load-range 1.25-
-    let winch3LoadInRange_1_25:
-        input fn And:
-            input1: opCycleIsDone
-            input2 fn Ge:
-                input1: winch3CycleAverageLoadRelative
-                input2: const real 1.25
+    # #
+    # # Count of Winch2 cycles in load-range 0.05-0.15
+    # let winch2LoadInRange_0_05_0_15:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.05
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.15
+    # #
+    # # Count of Winch2 cycles in load-range 0.15-0.25
+    # let winch2LoadInRange_0_15_0_25:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.15
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.25
+    # #
+    # # Count of Winch2 cycles in load-range 0.25-0.35
+    # let winch2LoadInRange_0_25_0_35:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.25
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.35
+    # #
+    # # Count of Winch2 cycles in load-range 0.35-0.45
+    # let winch2LoadInRange_0_35_0_45:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.35
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.45
+    # #
+    # # Count of Winch2 cycles in load-range 0.45-0.55
+    # let winch2LoadInRange_0_45_0_55:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.45
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.55
+    # #
+    # # Count of Winch2 cycles in load-range 0.55-0.65
+    # let winch2LoadInRange_0_55_0_65:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.55
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.65
+    # #
+    # # Count of Winch2 cycles in load-range 0.65-0.75
+    # let winch2LoadInRange_0_65_0_75:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.65
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.75
+    # #
+    # # Count of Winch2 cycles in load-range 0.75-0.85
+    # let winch2LoadInRange_0_75_0_85:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.75
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.85
+    # #
+    # # Count of Winch2 cycles in load-range 0.85-0.95
+    # let winch2LoadInRange_0_85_0_95:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.85
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.95
+    # #
+    # # Count of Winch2 cycles in load-range 0.95-1.05
+    # let winch2LoadInRange_0_95_1_05:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 0.95
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 1.05
+    # #
+    # # Count of Winch2 cycles in load-range 1.05-1.15
+    # let winch2LoadInRange_1_05_1_15:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 1.05
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 1.15
+    # #
+    # # Count of Winch2 cycles in load-range 1.15-1.25
+    # let winch2LoadInRange_1_15_1_25:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 1.15
+    #         input3 fn Lt:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 1.25
+    # #
+    # # Count of Winch2 cycles in load-range 1.25-
+    # let winch2LoadInRange_1_25:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch2CycleAverageLoadRelative
+    #             input2: const real 1.25
+    # #
+    # # Count of Winch3 cycles in load-range 0.05-0.15
+    # let winch3LoadInRange_0_05_0_15:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.05
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.15
+    # #
+    # # Count of Winch3 cycles in load-range 0.15-0.25
+    # let winch3LoadInRange_0_15_0_25:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.15
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.25
+    # #
+    # # Count of Winch3 cycles in load-range 0.25-0.35
+    # let winch3LoadInRange_0_25_0_35:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.25
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.35
+    # #
+    # # Count of Winch3 cycles in load-range 0.35-0.45
+    # let winch3LoadInRange_0_35_0_45:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.35
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.45
+    # #
+    # # Count of Winch3 cycles in load-range 0.45-0.55
+    # let winch3LoadInRange_0_45_0_55:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.45
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.55
+    # #
+    # # Count of Winch3 cycles in load-range 0.55-0.65
+    # let winch3LoadInRange_0_55_0_65:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.55
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.65
+    # #
+    # # Count of Winch3 cycles in load-range 0.65-0.75
+    # let winch3LoadInRange_0_65_0_75:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.65
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.75
+    # #
+    # # Count of Winch3 cycles in load-range 0.75-0.85
+    # let winch3LoadInRange_0_75_0_85:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.75
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.85
+    # #
+    # # Count of Winch3 cycles in load-range 0.85-0.95
+    # let winch3LoadInRange_0_85_0_95:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.85
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.95
+    # #
+    # # Count of Winch3 cycles in load-range 0.95-1.05
+    # let winch3LoadInRange_0_95_1_05:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 0.95
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 1.05
+    # #
+    # # Count of Winch3 cycles in load-range 1.05-1.15
+    # let winch3LoadInRange_1_05_1_15:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 1.05
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 1.15
+    # #
+    # # Count of Winch3 cycles in load-range 1.15-1.25
+    # let winch3LoadInRange_1_15_1_25:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 1.15
+    #         input3 fn Lt:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 1.25
+    # #
+    # # Count of Winch3 cycles in load-range 1.25-
+    # let winch3LoadInRange_1_25:
+    #     input fn And:
+    #         input1: opCycleIsDone
+    #         input2 fn Ge:
+    #             input1: winch3CycleAverageLoadRelative
+    #             input2: const real 1.25
 
     let cycleLoadRange:
         input fn Select:
@@ -996,86 +996,86 @@ service Task RecorderTask:
                                                         default fn Select:
                                                             select: winch1LoadInRange_1_25
                                                             input: const string '1_25'
-    let winch2CycleLoadRange:
-        input fn Select:
-            select: winch2LoadInRange_0_05_0_15
-            input: const string '0_05-0_15'
-            default fn Select:
-                select: winch2LoadInRange_0_15_0_25
-                input: const string '0_15-0_25'
-                default fn Select:
-                    select: winch2LoadInRange_0_25_0_35
-                    input: const string '0_25-0_35'
-                    default fn Select:
-                        select: winch2LoadInRange_0_35_0_45
-                        input: const string '0_35-0_45'
-                        default fn Select:
-                            select: winch2LoadInRange_0_45_0_55
-                            input: const string '0_45-0_55'
-                            default fn Select:
-                                select: winch2LoadInRange_0_55_0_65
-                                input: const string '0_55-0_65'
-                                default fn Select:
-                                    select: winch2LoadInRange_0_65_0_75
-                                    input: const string '0_65-0_75'
-                                    default fn Select:
-                                        select: winch2LoadInRange_0_75_0_85
-                                        input: const string '0_75-0_85'
-                                        default fn Select:
-                                            select: winch2LoadInRange_0_85_0_95
-                                            input: const string '0_85-0_95'
-                                            default fn Select:
-                                                select: winch2LoadInRange_0_95_1_05
-                                                input: const string '0_95-1_05'
-                                                default fn Select:
-                                                    select: winch2LoadInRange_1_05_1_15
-                                                    input: const string '1_05-1_15'
-                                                    default fn Select:
-                                                        select: winch2LoadInRange_1_15_1_25
-                                                        input: const string '1_15-1_25'
-                                                        default fn Select:
-                                                            select: winch2LoadInRange_1_25
-                                                            input: const string '1_25'
-    let winch3CycleLoadRange:
-        input fn Select:
-            select: winch3LoadInRange_0_05_0_15
-            input: const string '0_05-0_15'
-            default fn Select:
-                select: winch3LoadInRange_0_15_0_25
-                input: const string '0_15-0_25'
-                default fn Select:
-                    select: winch3LoadInRange_0_25_0_35
-                    input: const string '0_25-0_35'
-                    default fn Select:
-                        select: winch3LoadInRange_0_35_0_45
-                        input: const string '0_35-0_45'
-                        default fn Select:
-                            select: winch3LoadInRange_0_45_0_55
-                            input: const string '0_45-0_55'
-                            default fn Select:
-                                select: winch3LoadInRange_0_55_0_65
-                                input: const string '0_55-0_65'
-                                default fn Select:
-                                    select: winch3LoadInRange_0_65_0_75
-                                    input: const string '0_65-0_75'
-                                    default fn Select:
-                                        select: winch3LoadInRange_0_75_0_85
-                                        input: const string '0_75-0_85'
-                                        default fn Select:
-                                            select: winch3LoadInRange_0_85_0_95
-                                            input: const string '0_85-0_95'
-                                            default fn Select:
-                                                select: winch3LoadInRange_0_95_1_05
-                                                input: const string '0_95-1_05'
-                                                default fn Select:
-                                                    select: winch3LoadInRange_1_05_1_15
-                                                    input: const string '1_05-1_15'
-                                                    default fn Select:
-                                                        select: winch3LoadInRange_1_15_1_25
-                                                        input: const string '1_15-1_25'
-                                                        default fn Select:
-                                                            select: winch3LoadInRange_1_25
-                                                            input: const string '1_25'
+    # let winch2CycleLoadRange:
+    #     input fn Select:
+    #         select: winch2LoadInRange_0_05_0_15
+    #         input: const string '0_05-0_15'
+    #         default fn Select:
+    #             select: winch2LoadInRange_0_15_0_25
+    #             input: const string '0_15-0_25'
+    #             default fn Select:
+    #                 select: winch2LoadInRange_0_25_0_35
+    #                 input: const string '0_25-0_35'
+    #                 default fn Select:
+    #                     select: winch2LoadInRange_0_35_0_45
+    #                     input: const string '0_35-0_45'
+    #                     default fn Select:
+    #                         select: winch2LoadInRange_0_45_0_55
+    #                         input: const string '0_45-0_55'
+    #                         default fn Select:
+    #                             select: winch2LoadInRange_0_55_0_65
+    #                             input: const string '0_55-0_65'
+    #                             default fn Select:
+    #                                 select: winch2LoadInRange_0_65_0_75
+    #                                 input: const string '0_65-0_75'
+    #                                 default fn Select:
+    #                                     select: winch2LoadInRange_0_75_0_85
+    #                                     input: const string '0_75-0_85'
+    #                                     default fn Select:
+    #                                         select: winch2LoadInRange_0_85_0_95
+    #                                         input: const string '0_85-0_95'
+    #                                         default fn Select:
+    #                                             select: winch2LoadInRange_0_95_1_05
+    #                                             input: const string '0_95-1_05'
+    #                                             default fn Select:
+    #                                                 select: winch2LoadInRange_1_05_1_15
+    #                                                 input: const string '1_05-1_15'
+    #                                                 default fn Select:
+    #                                                     select: winch2LoadInRange_1_15_1_25
+    #                                                     input: const string '1_15-1_25'
+    #                                                     default fn Select:
+    #                                                         select: winch2LoadInRange_1_25
+    #                                                         input: const string '1_25'
+    # let winch3CycleLoadRange:
+    #     input fn Select:
+    #         select: winch3LoadInRange_0_05_0_15
+    #         input: const string '0_05-0_15'
+    #         default fn Select:
+    #             select: winch3LoadInRange_0_15_0_25
+    #             input: const string '0_15-0_25'
+    #             default fn Select:
+    #                 select: winch3LoadInRange_0_25_0_35
+    #                 input: const string '0_25-0_35'
+    #                 default fn Select:
+    #                     select: winch3LoadInRange_0_35_0_45
+    #                     input: const string '0_35-0_45'
+    #                     default fn Select:
+    #                         select: winch3LoadInRange_0_45_0_55
+    #                         input: const string '0_45-0_55'
+    #                         default fn Select:
+    #                             select: winch3LoadInRange_0_55_0_65
+    #                             input: const string '0_55-0_65'
+    #                             default fn Select:
+    #                                 select: winch3LoadInRange_0_65_0_75
+    #                                 input: const string '0_65-0_75'
+    #                                 default fn Select:
+    #                                     select: winch3LoadInRange_0_75_0_85
+    #                                     input: const string '0_75-0_85'
+    #                                     default fn Select:
+    #                                         select: winch3LoadInRange_0_85_0_95
+    #                                         input: const string '0_85-0_95'
+    #                                         default fn Select:
+    #                                             select: winch3LoadInRange_0_95_1_05
+    #                                             input: const string '0_95-1_05'
+    #                                             default fn Select:
+    #                                                 select: winch3LoadInRange_1_05_1_15
+    #                                                 input: const string '1_05-1_15'
+    #                                                 default fn Select:
+    #                                                     select: winch3LoadInRange_1_15_1_25
+    #                                                     input: const string '1_15-1_25'
+    #                                                     default fn Select:
+    #                                                         select: winch3LoadInRange_1_25
+    #                                                         input: const string '1_25'
 
     ###############   Basic Metrics   ###############
     #
@@ -1111,18 +1111,18 @@ service Task RecorderTask:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-total-operating-secs';
             input fn Timer:
                 input: winch1IsActive
-        #
-        # 3.2.2 | real | winch2-total-operating-secs | общее количество часов работы лебедки 2 (мото-секунды)
-        input322 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-operating-secs';
-            input fn Timer:
-                input: winch2IsActive
-        #
-        # 3.2.3 | real | winch3-total-operating-secs | общее количество часов работы лебедки 3 (мото-секунды)
-        input323 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-operating-secs';
-            input fn Timer:
-                input: winch3IsActive
+        # #
+        # # 3.2.2 | real | winch2-total-operating-secs | общее количество часов работы лебедки 2 (мото-секунды)
+        # input322 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-operating-secs';
+        #     input fn Timer:
+        #         input: winch2IsActive
+        # #
+        # # 3.2.3 | real | winch3-total-operating-secs | общее количество часов работы лебедки 3 (мото-секунды)
+        # input323 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-operating-secs';
+        #     input fn Timer:
+        #         input: winch3IsActive
         #
         # 3.3 | int | total-operating-cycles-count | суммарное число рабочих циклов
         input33 fn Sql:
@@ -1148,24 +1148,24 @@ service Task RecorderTask:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-{range.value}-load';
             input: winch1CycleAverageLoadRelative
             range: winch1CycleLoadRange
+        # #
+        # # 3.4.3  |  распределение циклов по диапазонам нагрузки для Лебедки 2
+        # input34_3 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch2-cycles-{range.value}_load-range';
+        #     range: winch2CycleLoadRange
+        # input34_3_L fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-{range.value}-load';
+        #     input: winch2CycleAverageLoadRelative
+        #     range: winch2CycleLoadRange
         #
-        # 3.4.3  |  распределение циклов по диапазонам нагрузки для Лебедки 2
-        input34_3 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch2-cycles-{range.value}_load-range';
-            range: winch2CycleLoadRange
-        input34_3_L fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-{range.value}-load';
-            input: winch2CycleAverageLoadRelative
-            range: winch2CycleLoadRange
-        #
-        # 3.4.4  |  распределение циклов по диапазонам нагрузки для Лебедки 3
-        input34_4 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch3-cycles-{range.value}_load-range';
-            range: winch3CycleLoadRange
-        input34_4_L fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-{range.value}-load';
-            input: winch3CycleAverageLoadRelative
-            range: winch3CycleLoadRange
+        # # 3.4.4  |  распределение циклов по диапазонам нагрузки для Лебедки 3
+        # input34_4 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch3-cycles-{range.value}_load-range';
+        #     range: winch3CycleLoadRange
+        # input34_4_L fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-{range.value}-load';
+        #     input: winch3CycleAverageLoadRelative
+        #     range: winch3CycleLoadRange
         #
         # 3.5  |  real  |  crane-total-lifted-mass  |  суммарная масса поднятых грузов. тонн  |  0.0
         input35 fn Sql:
@@ -1177,15 +1177,15 @@ service Task RecorderTask:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-total-lifted-mass';
             input: winch1CycleAverageLoad
         #
-        # 3.5.2  |  real  |  winch2-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 2  |  0.0
-        input352 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-lifted-mass';
-            input: winch2CycleAverageLoad
+        # # 3.5.2  |  real  |  winch2-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 2  |  0.0
+        # input352 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-lifted-mass';
+        #     input: winch2CycleAverageLoad
         #
-        # 3.5.3  |  real  |  winch3-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 3
-        input353 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-lifted-mass';
-            input: winch3CycleAverageLoad
+        # # 3.5.3  |  real  |  winch3-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 3
+        # input353 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-lifted-mass';
+        #     input: winch3CycleAverageLoad
         #
         # 3.6.1  |  int  |  winch1-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 1
         input361 fn Sql:
@@ -1194,19 +1194,19 @@ service Task RecorderTask:
                 input fn RisingEdge:
                     input: winch1LoadLimiterTrip
         #
-        # 3.6.2  |  int  |  winch2-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 2
-        input362 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-load-limiter-trip-count';
-            input fn Acc:
-                input fn RisingEdge:
-                    input: winch2LoadLimiterTrip
+        # # 3.6.2  |  int  |  winch2-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 2
+        # input362 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-load-limiter-trip-count';
+        #     input fn Acc:
+        #         input fn RisingEdge:
+        #             input: winch2LoadLimiterTrip
         #
-        # 3.6.3  |  int  |  winch3-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 3
-        input363 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-load-limiter-trip-count';
-            input fn Acc:
-                input fn RisingEdge:
-                    input: winch3LoadLimiterTrip
+        # # 3.6.3  |  int  |  winch3-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 3
+        # input363 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-load-limiter-trip-count';
+        #     input fn Acc:
+        #         input fn RisingEdge:
+        #             input: winch3LoadLimiterTrip
         #
         # 3.7  |  real  |  crane-characteristic-number  |  текущее характеристическое число для крана
         input37 fn Sql:
@@ -1218,15 +1218,15 @@ service Task RecorderTask:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-characteristic-number';
             input: winch1EigenValue
         #
-        # 3.7.2  |  real  |  winch2-characteristic-number  |  текущее характеристическое число лебедка 2
-        input372 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-characteristic-number';
-            input: winch2EigenValue
+        # # 3.7.2  |  real  |  winch2-characteristic-number  |  текущее характеристическое число лебедка 2
+        # input372 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-characteristic-number';
+        #     input: winch2EigenValue
         #
-        # 3.7.3  |  real  |  winch3-characteristic-number  |  текущее характеристическое число лебедка 3
-        input373 fn Sql:
-            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-characteristic-number';
-            input: winch3EigenValue
+        # # 3.7.3  |  real  |  winch3-characteristic-number  |  текущее характеристическое число лебедка 3
+        # input373 fn Sql:
+        #     sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-characteristic-number';
+        #     input: winch3EigenValue
         #
         # 3.8  |  real  |  crane-load-spectrum-factor  |  коэффициент распределения нагрузок для крана
         # implemented in the database
@@ -1322,48 +1322,48 @@ service Task RecorderTask:
             threshold: winch1LoadThreshold
             factor: const real 0.05
             input: winch1Load
-    #
-    # Threshold for Winch2 load, used to compress leve data
-    let winch2LoadThreshold:
-        input fn Mul:
-            input1: winch2LoadNom
-            input2 fn PiecewiseLineApprox:
-                input: winch2LoadRelative
-                piecewise:
-                    0.0: 0.3
-                    0.7: 0.1
-                    0.85: 0.05
-                    0.95: 0.01
-                    1.0: 0.005
-                    1.1: 0.001
-    #
-    # Winch2 load leve data compressed
-    let winch2LoadFiltered:
-        input fn Threshold:
-            threshold: winch2LoadThreshold
-            factor: const real 0.05
-            input: winch2Load
-    #
-    # Threshold for Winch3 load, used to compress leve data
-    let winch3LoadThreshold:
-        input fn Mul:
-            input1: winch3LoadNom
-            input2 fn PiecewiseLineApprox:
-                input: winch3LoadRelative
-                piecewise:
-                    0.0: 0.3
-                    0.7: 0.1
-                    0.85: 0.05
-                    0.95: 0.01
-                    1.0: 0.005
-                    1.1: 0.001
-    #
-    # Winch3 load leve data compressed
-    let winch3LoadFiltered:
-        input fn Threshold:
-            threshold: winch3LoadThreshold
-            factor: const real 0.05
-            input: winch3Load
+    # #
+    # # Threshold for Winch2 load, used to compress leve data
+    # let winch2LoadThreshold:
+    #     input fn Mul:
+    #         input1: winch2LoadNom
+    #         input2 fn PiecewiseLineApprox:
+    #             input: winch2LoadRelative
+    #             piecewise:
+    #                 0.0: 0.3
+    #                 0.7: 0.1
+    #                 0.85: 0.05
+    #                 0.95: 0.01
+    #                 1.0: 0.005
+    #                 1.1: 0.001
+    # #
+    # # Winch2 load leve data compressed
+    # let winch2LoadFiltered:
+    #     input fn Threshold:
+    #         threshold: winch2LoadThreshold
+    #         factor: const real 0.05
+    #         input: winch2Load
+    # #
+    # # Threshold for Winch3 load, used to compress leve data
+    # let winch3LoadThreshold:
+    #     input fn Mul:
+    #         input1: winch3LoadNom
+    #         input2 fn PiecewiseLineApprox:
+    #             input: winch3LoadRelative
+    #             piecewise:
+    #                 0.0: 0.3
+    #                 0.7: 0.1
+    #                 0.85: 0.05
+    #                 0.95: 0.01
+    #                 1.0: 0.005
+    #                 1.1: 0.001
+    # #
+    # # Winch3 load leve data compressed
+    # let winch3LoadFiltered:
+    #     input fn Threshold:
+    #         threshold: winch3LoadThreshold
+    #         factor: const real 0.05
+    #         input: winch3Load
     #
     # Export operating events into the database
     fn Export ExportCraneMopsEvent:
@@ -1406,23 +1406,23 @@ service Task RecorderTask:
             opCycleId: opCycleId
             input: winch1LoadFiltered
     #
-    fn Export ExportWinch2LoadEvent:
-        send-to: /App/ApiClient.in-queue
-        conf point Winch2LoadEvent:
-            type: String
-        input fn Sql:   
-            sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch2LoadEvent', {input.value}, 0);
-            opCycleId: opCycleId
-            input: winch2LoadFiltered
+    # fn Export ExportWinch2LoadEvent:
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point Winch2LoadEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch2LoadEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: winch2LoadFiltered
     #
-    fn Export ExportWinch3LoadEvent:
-        send-to: /App/ApiClient.in-queue
-        conf point Winch3LoadEvent:
-            type: String
-        input fn Sql:   
-            sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch3LoadEvent', {input.value}, 0);
-            opCycleId: opCycleId
-            input: winch3LoadFiltered
+    # fn Export ExportWinch3LoadEvent:
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point Winch3LoadEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch3LoadEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: winch3LoadFiltered
 
 
 

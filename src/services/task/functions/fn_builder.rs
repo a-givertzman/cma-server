@@ -264,36 +264,40 @@ impl FnBuilder {
                         )))
                     }
                     Functions::Plot => {
-                        let name = "enable";
-                        let input_conf = conf.input_conf(name).map_or(None, |conf| Some(conf));
-                        let enable = match input_conf {
-                            Some(input_conf) => Some(Self::function(parent, name, input_conf, nodes, services.clone())
-                                .map_err(|err| error.pass_with(format!("FnPlot | Can't get '{name}'"), err))?),
-                            None => None,
-                        };
-                        let name = "x";
-                        let input_conf = conf.input_conf(name).map_or(None, |conf| Some(conf));
-                        let x = match input_conf {
-                            Some(input_conf) => Some(Self::function(parent, name, input_conf, nodes, services.clone())
-                                .map_err(|err| error.pass_with(format!("FnPlot | Can't get '{name}'"), err))?),
-                            None => None,
-                        };
-                        let mut inputs = IndexMap::new();
-                        let mut conf_inputs: IndexMap<String, FnConfKind> = conf.inputs
-                            .iter()
-                            .filter(|(name, _)| ! ["enable", "x", "legend"].contains(&(name.as_str())))
-                            .map(|(n, c)| (n.to_owned(), c.clone())).collect();
-                        for (name, input_conf) in &mut conf_inputs {
-                            let input = Self::function(parent, name, input_conf, nodes, services.clone())
-                                .map_err(|err| error.pass_with(format!("FnPlot | Can't get '{name}'"), err))?;
-                            inputs.insert(name.to_owned(), input);
+                        #[cfg(feature = "ui")]
+                        {
+                            let name = "enable";
+                            let input_conf = conf.input_conf(name).map_or(None, |conf| Some(conf));
+                            let enable = match input_conf {
+                                Some(input_conf) => Some(Self::function(parent, name, input_conf, nodes, services.clone())
+                                    .map_err(|err| error.pass_with(format!("FnPlot | Can't get '{name}'"), err))?),
+                                None => None,
+                            };
+                            let name = "x";
+                            let input_conf = conf.input_conf(name).map_or(None, |conf| Some(conf));
+                            let x = match input_conf {
+                                Some(input_conf) => Some(Self::function(parent, name, input_conf, nodes, services.clone())
+                                    .map_err(|err| error.pass_with(format!("FnPlot | Can't get '{name}'"), err))?),
+                                None => None,
+                            };
+                            let mut inputs = IndexMap::new();
+                            let mut conf_inputs: IndexMap<String, FnConfKind> = conf.inputs
+                                .iter()
+                                .filter(|(name, _)| ! ["enable", "x", "legend"].contains(&(name.as_str())))
+                                .map(|(n, c)| (n.to_owned(), c.clone())).collect();
+                            for (name, input_conf) in &mut conf_inputs {
+                                let input = Self::function(parent, name, input_conf, nodes, services.clone())
+                                    .map_err(|err| error.pass_with(format!("FnPlot | Can't get '{name}'"), err))?;
+                                inputs.insert(name.to_owned(), input);
+                            }
+                            Ok(match enable {
+                                Some(en) => Rc::new(RefCell::new(FnEnable::new(
+                                    FnPlot::new(parent, x, inputs), nodes.enable_mode(), en))),
+                                None => Rc::new(RefCell::new(FnPlot::new(parent, x, inputs))),
+                            })
                         }
-                        Ok(match enable {
-                            Some(en) => Rc::new(RefCell::new(FnEnable::new(
-                                FnPlot::new(parent, x, inputs), nodes.enable_mode(), en))),
-                            None => Rc::new(RefCell::new(FnPlot::new(parent, x, inputs))),
-                        })
-
+                        #[cfg(not(feature = "ui"))]
+                        Err(error.err(format!("Unknown function name: {:?}", conf.name)))
                     }
                     //
                     Functions::ToBool => {

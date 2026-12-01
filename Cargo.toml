@@ -9,6 +9,7 @@ build = "build.rs"
 #
 # Used for `Plot` service and `fnPlot` function only
 plot = ["dep:winit"]
+ui = ["dep:winit", "dep:egui", "dep:egui_plot", "dep:eframe"]
 
 [dependencies]
 log = "^0.4"
@@ -29,7 +30,7 @@ sal-sync = { tag = "0.3.2", git = "https://github.com/a-givertzman/rust-sal-sync
 #
 # By Anton Lobanov 6.07.2026 FRDM disabled for GAZ-192103-release-with-registrator
 # Диагностика каната по изображению
-frdm-tools = { tag = "0.2.1", git = "https://github.com/a-givertzman/frdm-server.git" }
+frdm-tools = { tag = "0.2.1", git = "https://github.com/Minyewoo/frdm-server.git" }
 #
 # sal-wear | Износ и Вибро-Диагностика
 wear-core = { tag = "0.1.0", git = "https://github.com/a-givertzman/sal-wear.git" }
@@ -103,10 +104,10 @@ clap = { version = "^4.5", features = ["derive"] }
 
 #
 # UI
-egui = "^0.33"
-egui_plot = "^0.34"
-egui_extras = "^0.33"
-eframe = "^0.33"
+egui = { version = "^0.33", optional = true }
+egui_plot = { version = "^0.34", optional = true }
+egui_extras = { version = "^0.33", optional = true }
+eframe = { version = "^0.33", optional = true }
 hsl = "~0.1"
 winit = { version = "^0.30", optional = true }
 #winit = { version = "~0.30" }
@@ -122,8 +123,6 @@ pretty-type-name = "^1.0"
 
 # plotters
 plotters = { version = "^0.3", features = ["ab_glyph", "fontconfig-dlopen"] }
-
-[dev-dependencies]
 
 [build-dependencies]
 cc = "~1.2"
