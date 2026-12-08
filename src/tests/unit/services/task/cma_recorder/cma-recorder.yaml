@@ -184,6 +184,18 @@ service Task RecorderTask:
                     key: 'OperatingCycleId'
                 input: opCycleIsStarted
     #
+    # Returns nominal load of the active winch
+    let activeWinchLoadNom:
+        input fn Select:
+            select: winch1IsActive
+            input: winch1LoadNom
+            default fn Select:
+                select: winch2IsActive
+                input: winch2LoadNom
+                default fn Select:
+                    select: winch3IsActive
+                    input: winch3LoadNom
+    #
     # Returns load of the active winch
     let activeWinchLoad:
         input fn Select:
@@ -353,8 +365,8 @@ service Task RecorderTask:
             input fn Add:
                 input1 fn Pow:
                     input1 fn Div:
-                        input1: craneCycleMaxLoad
-                        input2: craneLoadNom
+                        input1: activeWinchCycleMaxLoad # было craneCycleMaxLoad
+                        input2: activeWinchLoadNom      # было craneLoadNom
                     input2: const real 3.0
                 input2 fn Retain:
                     default: const real 0.0
