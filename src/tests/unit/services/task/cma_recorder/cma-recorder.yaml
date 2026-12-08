@@ -252,19 +252,19 @@ service Task RecorderTask:
                     input2: winch2Load
                     input3: winch3Load
     # Winch1 Total load in operating cycle, ??? unit ???
-    let winch1CycleTotalLoad:
+    let winch1CycleMaxLoad:
         input fn Hold:
             input fn Max:
                 reset: opCycleIsStarted
                 input: winch1Load    # ??? unit ???
     # Winch2 Total load in operating cycle, ??? unit ???
-    let winch2CycleTotalLoad:
+    let winch2CycleMaxLoad:
         input fn Hold:
             input fn Max:
                 reset: opCycleIsStarted
                 input: winch2Load    # ??? unit ???
     # Winch1 Total load in operating cycle, ??? unit ???
-    let winch3CycleTotalLoad:
+    let winch3CycleMaxLoad:
         input fn Hold:
             input fn Max:
                 reset: opCycleIsStarted
@@ -365,8 +365,8 @@ service Task RecorderTask:
             input fn Add:
                 input1 fn Pow:
                     input1 fn Div:
-                        input1: activeWinchCycleMaxLoad # было craneCycleMaxLoad
-                        input2: activeWinchLoadNom      # было craneLoadNom
+                        input1: craneCycleMaxLoad
+                        input2: craneLoadNom
                     input2: const real 3.0
                 input2 fn Retain:
                     default: const real 0.0
@@ -377,6 +377,26 @@ service Task RecorderTask:
         input fn Timer:
             reset: opCycleIsStarted
             input: opCycleIsActive
+
+    #
+    # The duration of the winch1 operation cycle in seconds
+    let winch1OperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: winch1IsActive
+    #
+    # The duration of the winch2 operation cycle in seconds
+    let winch2OperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: winch2IsActive
+    #
+    # The duration of the winch3 operation cycle in seconds
+    let winch3OperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: winch3IsActive
+
     #
     # winch1-characteristic-number  |  текущее характеристическое число лебедка 1
     let winch1EigenValue:
@@ -387,10 +407,10 @@ service Task RecorderTask:
                 input1 fn Mul:
                     input1 fn Pow:
                         input1 fn Div:
-                            input1: winch1CycleAverageLoad
+                            input1: winch1CycleMaxLoad
                             input2: winch1LoadNom
                         input2: const real 3.0
-                    input2: craneOperatingCycleSecs
+                    input2: winch1OperatingCycleSecs
                 input2 fn Retain:
                     default: const real 0.0
                     key: 'winch1-characteristic-number'
@@ -404,10 +424,10 @@ service Task RecorderTask:
                 input1 fn Mul:
                     input1 fn Pow:
                         input1 fn Div:
-                            input1: winch2CycleAverageLoad
+                            input1: winch2CycleMaxLoad
                             input2: winch2LoadNom
                         input2: const real 3.0
-                    input2: craneOperatingCycleSecs
+                    input2: winch2OperatingCycleSecs
                 input2 fn Retain:
                     default: const real 0.0
                     key: 'winch2-characteristic-number'
@@ -421,10 +441,10 @@ service Task RecorderTask:
                 input1 fn Mul:
                     input1 fn Pow:
                         input1 fn Div:
-                            input1: winch3CycleAverageLoad
+                            input1: winch3CycleMaxLoad
                             input2: winch3LoadNom
                         input2: const real 3.0
-                    input2: craneOperatingCycleSecs
+                    input2: winch3OperatingCycleSecs
                 input2 fn Retain:
                     default: const real 0.0
                     key: 'winch3-characteristic-number'
@@ -541,23 +561,17 @@ service Task RecorderTask:
         # 3.2.1 | real | winch1-total-operating-secs | общее количество часов работы лебедки 1 (мото-секунды)
         input321 fn Sql:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-total-operating-secs';
-            input fn Timer:
-                reset: opCycleIsStarted
-                input: winch1IsActive
+            input: winch1OperatingCycleSecs
         #
         # 3.2.2 | real | winch2-total-operating-secs | общее количество часов работы лебедки 2 (мото-секунды)
         input322 fn Sql:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-operating-secs';
-            input fn Timer:
-                reset: opCycleIsStarted
-                input: winch2IsActive
+            input: winch2OperatingCycleSecs
         #
         # 3.2.3 | real | winch3-total-operating-secs | общее количество часов работы лебедки 3 (мото-секунды)
         input323 fn Sql:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-operating-secs';
-            input fn Timer:
-                reset: opCycleIsStarted
-                input: winch3IsActive
+            input: winch3OperatingCycleSecs
         #
         # 3.3 | int | total-operating-cycles-count | суммарное число рабочих циклов
         input33 fn Sql:
@@ -610,17 +624,17 @@ service Task RecorderTask:
         # 3.5.1  |  real  |  winch1-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 1  |  0.0
         input351 fn Sql:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-total-lifted-mass';
-            input: winch1CycleTotalLoad
+            input: winch1CycleMaxLoad
         #
         # 3.5.2  |  real  |  winch2-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 2  |  0.0
         input352 fn Sql:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-lifted-mass';
-            input: winch2CycleTotalLoad
+            input: winch2CycleMaxLoad
         #
         # 3.5.3  |  real  |  winch3-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 3
         input353 fn Sql:
             sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-lifted-mass';
-            input: winch3CycleTotalLoad
+            input: winch3CycleMaxLoad
         #
         # 3.6.1  |  int  |  winch1-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 1
         input361 fn Sql:
