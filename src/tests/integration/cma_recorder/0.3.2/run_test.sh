@@ -7,12 +7,14 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 # === НАСТРОЙКИ ===
-DB_USER="crane_data_server"
+DB_USER="cma"
 DB_PORT="5432"
 DB_HOST="0.0.0.0"
-DB_NAME="crane_data_server"
+DB_NAME="cma"
 DB_INIT_SQL="sql/cma-recorder/init_recorder_data.sql"
-DB_PASSWORD="00d0-25e4-*&s2-ccds"
+DB_PASSWORD="00d0"
+
+RETAIN="assets/retain/App/RecorderTask/retain.dat"
 
 CMA_RECORDER_CFG="src/tests/unit/services/task/cma_recorder/cma-recorder.yaml"
 PROFILE="fast-test"
@@ -25,7 +27,6 @@ CONFIGS=(
     "${BASIC_METRIC_PATH}/rec_basic_metric_test.yaml"
     "${BASIC_METRIC_PATH}/rec_op_cycle_test.yaml"
     "${BASIC_METRIC_PATH}/rec_op_metric_test.yaml"
-    "${BASIC_METRIC_PATH}/rec_basic_metric_test.yaml"
     "${GRADIENTS_PATH}/gradients_w1.yaml"
     "${GRADIENTS_PATH}/gradients_w2.yaml"
     "${GRADIENTS_PATH}/gradients_w3.yaml"
@@ -36,7 +37,9 @@ log_info()  { echo -e "${GREEN}[INFO]${NC} $*"; }
 log_warn()  { echo -e "${YELLOW}[WARN]${NC} $*"; }
 log_error() { echo -e "${RED}[ERROR]${NC} $*"; }
 
-clean_db() {
+clean() {
+    log_info "Очистка Retain в ${RETAIN}..."
+    rm -f ${RETAIN}
     log_info "Очистка БД через ${DB_INIT_SQL}..."
     PGPASSWORD="${DB_PASSWORD}" psql \
         -U "${DB_USER}" \
@@ -103,13 +106,13 @@ for cfg in "${CONFIGS[@]}"; do
     log_info "Обработка конфига: ${cfg}"
 
     kill_all       # на всякий случай, если что-то осталось от прошлого прогона
-    clean_db
+    clean
     run_program "${cfg}"
     clear
 done
 
 log_info "Финальная очистка БД..."
 kill_all
-clean_db
+clean
 
 log_info "Все задачи выполнены."
