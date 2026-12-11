@@ -7,12 +7,12 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 # === НАСТРОЙКИ ===
-DB_USER="cma"
+DB_USER="crane_data_server"
 DB_PORT="5432"
 DB_HOST="0.0.0.0"
-DB_NAME="cma"
+DB_NAME="crane_data_server"
 DB_INIT_SQL="sql/cma-recorder/init_recorder_data.sql"
-DB_PASSWORD="00d0"
+DB_PASSWORD="00d0-25e4-*&s2-ccds"
 
 RETAIN="assets/retain/App/RecorderTask/retain.dat"
 
