@@ -46,6 +46,7 @@ service VirtualDevice VirtualIed15:
         auth-token: 123!@#
     before:
         - sql: "truncate table public.rec_operating_cycle restart identity;"
+        - sql: "truncate table public.rec_operating_metric;"
     inputs:                             # Input signal to be charged from the specified table file, or calculated in `Task`
         point /App/ied13/db905_visual_data_fast/Winch1.LoadR0: 
             type: Real
@@ -83,17 +84,19 @@ service VirtualDevice VirtualIed15:
     results:
         sql average_load:
             type: String
-            sql: "SELECT value 
-                  FROM rec_operating_metric 
-                  ORDER BY operating_cycle_id DESC 
+            sql: "SELECT value
+                  FROM rec_operating_metric
+                  WHERE metric_id = 'average_load'
+                  ORDER BY operating_cycle_id DESC
                   LIMIT 1;"
             delay:  200ms
         sql max_load:
             type: String
-            sql: "SELECT value 
-                  FROM rec_operating_metric 
-                  ORDER BY operating_cycle_id DESC 
-                  LIMIT 1 OFFSET 1;"
+            sql: "SELECT value
+                  FROM rec_operating_metric
+                  WHERE metric_id = 'max_load'
+                  ORDER BY operating_cycle_id DESC
+                  LIMIT 1;"
             delay:  200ms
 
 
