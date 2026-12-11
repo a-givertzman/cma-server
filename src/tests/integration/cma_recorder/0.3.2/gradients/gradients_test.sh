@@ -23,6 +23,9 @@ RUN_TIME="${RUN_TIME:-200}"
 
 CONFIGS=(
     "${BASIC_METRIC_PATH}/rec_basic_metric_test.yaml"
+    "${BASIC_METRIC_PATH}/rec_op_cycle_test.yaml"
+    "${BASIC_METRIC_PATH}/rec_op_metric_test.yaml"
+    "${BASIC_METRIC_PATH}/rec_basic_metric_test.yaml"
     "${GRADIENTS_PATH}/gradients_w1.yaml"
     "${GRADIENTS_PATH}/gradients_w2.yaml"
     "${GRADIENTS_PATH}/gradients_w3.yaml"
