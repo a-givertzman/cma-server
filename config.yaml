@@ -35,7 +35,7 @@ service ProfinetClient ied12:
     send-to: /App/MultiQueue.in-queue
     protocol: 'profinet'
     description: 'S7-IED-01.02'
-    ip: '192.168.120.243'
+    ip: '192.168.120.244'
     rack: 0
     slot: 1
     diagnosis:                          # internal diagnosis
@@ -629,7 +629,7 @@ service ProfinetClient ied13:
     send-to: /App/MultiQueue.in-queue
     protocol: 'profinet'
     description: 'S7-IED-01.03'
-    ip: '192.168.120.243'
+    ip: '192.168.120.244'
     rack: 0
     slot: 1
     diagnosis:                          # internal diagnosis
@@ -1318,7 +1318,7 @@ service ProfinetClient ied14:
     send-to: /App/MultiQueue.in-queue
     protocol: 'profinet'
     description: 'S7-IED-01.04'
-    ip: '192.168.120.243'
+    ip: '192.168.120.244'
     rack: 0
     slot: 1
     diagnosis:                          # internal diagnosis
@@ -1900,7 +1900,7 @@ service ProfinetClient ied15:
     send-to: /App/MultiQueue.in-queue
     protocol: 'profinet'
     description: 'S7-IED-01.05'
-    ip: '192.168.120.243'
+    ip: '192.168.120.244'
     rack: 0
     slot: 1
     diagnosis:                          # internal diagnosis
@@ -2174,7 +2174,7 @@ service ProfinetClient ied16:
     send-to: /App/MultiQueue.in-queue
     protocol: 'profinet'
     description: 'S7-IED-01.05'
-    ip: '192.168.120.243'
+    ip: '192.168.120.244'
     rack: 0
     slot: 1
     diagnosis:                          # internal diagnosis
