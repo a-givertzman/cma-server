@@ -93,7 +93,7 @@ service FrdmService:
             pixel-format:  QOI_BayerRG8
             exposure:
                 auto: Off                   # Off / Continuous
-                time: 26000                   # microseconds
+                time: 120                   # microseconds
             auto-packet-size: true          # StreamAutoNegotiatePacketSize
             channel-packet-size: Max        # Maximizing packet size increases frame rate
             resend-packet: true             # StreamPacketResendEnable
