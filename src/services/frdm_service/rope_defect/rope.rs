@@ -122,28 +122,6 @@ mod tests {
             (18,     0.196,          Some(9963)),
             (19,     0.200,          Some(9963)),
         ];
-        // let rope_len = rope_len.as_mm().round() as usize;
-        // let test_data = [
-        //     //       rope-pos(m)
-        //     (01,     0.000f64,       Some(rope_len - 35)),
-        //     (02,     0.001,          Some(rope_len - 35)),
-        //     (03,     0.004,          Some(rope_len - 35)),
-        //     (04,     0.005,          Some(rope_len - 35)),
-        //     (05,     0.006,          None),
-        //     (06,     0.050,          None),
-        //     (06,     0.094,          None),
-        //     (10,     0.095,          Some(rope_len - 36)),
-        //     (11,     0.096,          Some(rope_len - 36)),
-        //     (12,     0.100,          Some(rope_len - 36)),
-        //     (13,     0.101,          Some(rope_len - 36)),
-        //     (14,     0.104,          Some(rope_len - 36)),
-        //     (15,     0.105,          Some(rope_len - 36)),
-        //     (16,     0.106,          None),
-        //     (16,     0.194,          None),
-        //     (17,     0.195,          Some(rope_len - 37)),
-        //     (18,     0.196,          Some(rope_len - 37)),
-        //     (19,     0.200,          Some(rope_len - 37)),
-        // ];
         for (step, pos, segment_index) in test_data {
             let time = Instant::now();
             let result = rope.segment_index((pos * 1000.0).round() as usize);
