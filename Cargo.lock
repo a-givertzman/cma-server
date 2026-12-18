@@ -139,11 +139,11 @@ dependencies = [
 
 [[package]]
 name = "android-activity"
-version = "0.6.1"
+version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0f2a1bb052857d5dd49572219344a7332b31b76405648eabac5bc68978251bcd"
+checksum = "39293b3bf2f082f97795562c97b34b3b0838d487ca06675fbb6756db721ffbaa"
 dependencies = [
- "android-properties",
+ "android_system_properties",
  "bitflags 2.13.2",
  "cc",
  "jni",
@@ -155,12 +155,6 @@ dependencies = [
  "num_enum",
  "thiserror 2.0.21",
 ]
-
-[[package]]
-name = "android-properties"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc7eb209b1518d6bb87b283c20095f5228ecda460da70b44f0802523dea6da04"
 
 [[package]]
 name = "android_system_properties"
@@ -4890,9 +4884,9 @@ dependencies = [
 
 [[package]]
 name = "scc"
-version = "3.9.6"
+version = "3.9.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4addc92f8f5b15c354d15759daec02150ec02f3deaf51be05e93ec49109c105"
+checksum = "35b2b31ac573dc9a5aefc63d14e94a7d9bf652b04e020273621a9c6b30e7af44"
 dependencies = [
  "saa",
  "sdd",

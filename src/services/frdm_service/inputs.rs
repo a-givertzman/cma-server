@@ -33,7 +33,13 @@ impl Inputs {
     ) -> Self {
         let name = Name::new(parent, "Inputs");
         let dbg = Dbg::new(name.parent(), name.me());
-        let rope = Arc::new(Rope::new(&name, conf.rope_defect.camera_offset, conf.rope_defect.segment, conf.rope_defect.segment_threshold));
+        let rope = Arc::new(Rope::new(
+            &name,
+            conf.rope_deprecation.crane.rope.length,
+            conf.rope_defect.camera_offset,
+            conf.rope_defect.segment,
+            conf.rope_defect.segment_threshold,
+        ));
         Self {
             name,
             inputs: Arc::new(FxDashMap::default()),
@@ -61,7 +67,13 @@ impl Inputs {
     ) -> Self {
         let name = Name::new(parent, "Inputs");
         let dbg = Dbg::new(name.parent(), name.me());
-        let rope = Arc::new(Rope::new(&name, conf.rope_defect.camera_offset, conf.rope_defect.segment, conf.rope_defect.segment_threshold));
+        let rope = Arc::new(Rope::new(
+            &name,
+            conf.rope_deprecation.crane.rope.length,
+            conf.rope_defect.camera_offset,
+            conf.rope_defect.segment,
+            conf.rope_defect.segment_threshold,
+        ));
         let tp = ThreadPool::new(&dbg, Some(4));
         let inputs = Arc::new(FxDashMap::default());
         for (key, val) in data {
@@ -139,12 +151,6 @@ impl Inputs {
             Some(entry) => entry.value().map(|v| v * 1000.0),
             None => None,
         }
-    }
-    ///
-    /// Returns cerrent rope position (mm) under the camera
-    #[allow(unused)]
-    pub fn pos_at_cam(&self) -> Option<f64> {
-        self.rope_pos.load().map(|pos| self.rope.pos_at_cam(pos) as f64)
     }
     ///
     /// Returns Rope segment index under the camera, from 0
