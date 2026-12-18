@@ -93,7 +93,7 @@ service FrdmService:
             pixel-format:  QOI_BayerRG8
             exposure:
                 auto: Off                   # Off / Continuous
-                time: 120                   # microseconds
+                time: 110                   # microseconds
             auto-packet-size: true          # StreamAutoNegotiatePacketSize
             channel-packet-size: Max        # Maximizing packet size increases frame rate
             resend-packet: true             # StreamPacketResendEnable
@@ -107,8 +107,8 @@ service FrdmService:
                 length: 3300 m           # Total working length of the rope
                 aux-length: 1.32168 m        # Auxiliary whip line. Length of the rope from the last block located on the end of last boom to the hook
                 segment: 120 mm            # Whole rope will divided by the segments for the Depreciation Rate calculation, use less to incrise accuracy
-                pos: point real 'Winch1.Depth'         # meters, current rope position (длина каната размотанного с барабана считая от парковочного)
-                load: point real 'Winch1.Load'       # tonn, current rope load
+                pos: point real '/App/ied14/db906_visual_data/Winch1.Depth'         # meters, current rope position (длина каната размотанного с барабана считая от парковочного)
+                load: point real '/App/ied14/db906_visual_data/Winch1.Load'       # tonn, current rope load
             booms:
                 - Main-Boom:
                     l1: 0.0 mm                  # Растояние от продольной оси стрелы до точки A (оси ее поворота), константа
@@ -116,7 +116,7 @@ service FrdmService:
                     l3: 0.0 mm                  # Расстояние от точки A (ось поворота) стрелы до продольной оси предыдущей стрелы (до ГСК для первой срелы), константа
                     l4: 0.0 mm              # Расстояние от точки A (ось поворота) стрелы до перпендикуляра к продольной оси через точку G предыдущей стрелы (до ГСК для первой срелы), константа
                     len: 7440.5 mm                                         # length of the boom
-                    angle: point real 'Crane.BoomAngle'   # degrees, current angle of the boom (relative axis)
+                    angle: point real '/App/ied14/db906_visual_data/Crane.BoomAngle'   # degrees, current angle of the boom (relative axis)
                     parking: 68.36 deg            # Угол в парковочном положении, град
                 - Rotary-Boom:
                     l1: 0.0 mm                  # Растояние от продольной оси стрелы до точки A (оси ее поворота), константа
@@ -124,7 +124,7 @@ service FrdmService:
                     l3: 0.0 mm                  # Расстояние от точки A (ось поворота) стрелы до продольной оси предыдущей стрелы (до ГСК для первой срелы), константа
                     l4: 0.0 mm                  # Расстояние от точки A (ось поворота) стрелы до перпендикуляра к продольной оси через точку G предыдущей стрелы (до ГСК для первой срелы), константа
                     len: 1648.0 mm                                          # length of the rotary boom
-                    angle: point real 'Crane.JibAngle' # degrees, current angle of the boom (relative axis)
+                    angle: point real '/App/ied14/db906_visual_data/Crane.JibAngle' # degrees, current angle of the boom (relative axis)
                     parking: 21.64 deg          # Угол в парковочном положении, град
             blocks:
                 - 1:
