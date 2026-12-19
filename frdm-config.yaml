@@ -17,7 +17,7 @@ service FrdmService:
         camera-offset: 5.5 m                        # camera position from the begin of the rope (hook side)
         defect-detection:
             normalize:
-                rotate: 90deg           # Optional, rotate input farme by specified angle: 90deg, -90deg, 180deg, etc.
+                rotate: 90deg           # Optional, rotate input frame by specified angle: 90deg, -90deg, 180deg, etc.
                 cropping:
                     x: 175              # New left edge
                     y: 510              # New top edge
