@@ -86,7 +86,7 @@ service FrdmService:
                 width: 1200
                 height: 800
             index: 0
-            # address: 192.168.10.12:2020
+            # address: 192.168.10.235:2020
             # Mono8/10/12/16, Bayer8/10/12/16, RGB8, BGR8, YCbCr8, YCbCr411, YUV422, YUV411 | Default and fastest BayerRG8
             # pixel-format:  Mono8
             # pixel-format:  BayerRG8
