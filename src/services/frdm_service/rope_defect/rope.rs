@@ -26,7 +26,6 @@ impl Rope {
     /// - `camera_offset` - Camera position from the begin of the rope (hook side)
     /// - `segment` - Whole rope will divided by the segments for the Camera defect detection, recomended: `segment length = camera.width * 0.10..0.20`
     /// - `segment_threshold` - Acceptable camera position error in relation to exact segment position
-    /// - `pos` - Position of the rope, meters
     pub fn new(parent: impl AsRef<str>, rope_len: ConfDistance, camera_offset: ConfDistance, segment: ConfDistance, segment_threshold: ConfDistance) -> Self {
         let dbg = Dbg::new(parent, "Rope");
         Self {
@@ -59,7 +58,7 @@ impl Rope {
         let delta = (slices - ix).abs() * self.segment;
         if delta <= self.segment_threshold {
             log::debug!(
-                "{}.detection | Rope position at camera: {:.2} mm ({:.3} m), index {ix}, delta {:.2} mm",
+                "{}.detection | Rope position from drum: {:.2} mm ({:.3} m), index {ix}, delta {:.2} mm",
                 self.dbg,
                 pos_from_drum,
                 pos_from_drum * 0.001,

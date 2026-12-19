@@ -2033,8 +2033,8 @@ dependencies = [
 
 [[package]]
 name = "frdm-tools"
-version = "0.2.2"
-source = "git+https://github.com/a-givertzman/frdm-server.git?tag=0.2.2#fefba6fd77ad2b86504005ef80927883d46527cd"
+version = "0.2.3"
+source = "git+https://github.com/a-givertzman/frdm-server.git?tag=0.2.3#b973330855b52ff503d9b379a2cba9425983373c"
 dependencies = [
  "api-tools",
  "bincode",

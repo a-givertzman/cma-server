@@ -1,6 +1,6 @@
 use std::{fs, path::{Path, PathBuf}, sync::{atomic::{AtomicBool, Ordering}, Arc}, time::{Duration, Instant}};
 use chrono::Datelike;
-use frdm_tools::{camera::Camera, AutoGamma, Context, ContextRead, Cropping, CroppingCtx, Eval, FastScan, FineScan, FineScanCtx, Gray, Image, Initial, InitialCtx, MetaCtx, RopeDefectCtx, RopeDefectKind};
+use frdm_tools::{AutoGamma, Context, ContextRead, Cropping, CroppingCtx, Eval, FastScan, FineScan, FineScanCtx, Gray, Image, Initial, InitialCtx, MetaCtx, RopeDefectCtx, RopeDefectKind, Rotate, camera::Camera};
 use function_name::named;
 use sal_core::{dbg::Dbg, error::Error};
 use sal_sync::{services::{entity::{Name, Object}, Service, ServiceWaiting}, sync::Handles, thread_pool::Scheduler};
@@ -112,14 +112,20 @@ impl RopeDefect {
         prev_index: Option<usize>,
     ) -> Option<usize> {
         let time = Instant::now();
-        let slice_ix = frame.meta;
-        if Some(slice_ix) != prev_index {
-            defect.eval(frame);
-            log::debug!("{dbg}.detection | Rope slice {slice_ix}, Elapsed: {:?}", time.elapsed());
-            Some(slice_ix)
-        } else {
-            log::trace!("{dbg}.detection | Elapsed: {:?}", time.elapsed());
-            prev_index
+        // Запускаем детекцию если позиция каната инициализирована
+        // и изображение с камеры помечено номером слайса в frame.meta,
+        // а так же если позиция каната изменилась что бы избежать
+        // повторной обработки изображений.
+        match frame.meta {
+            Some(slice_ix) if Some(slice_ix) != prev_index => {
+                defect.eval(frame);
+                log::debug!("{dbg}.detection | Rope slice {slice_ix}, Elapsed: {:?}", time.elapsed());
+                Some(slice_ix)
+            }
+            _ => {
+                log::trace!("{dbg}.detection | Elapsed: {:?}", time.elapsed());
+                prev_index
+            }
         }
     }
 }
@@ -173,11 +179,14 @@ impl Service for RopeDefect {
                     let conf = conf.clone();
                     move |ctx: &Context| {
                     let defects = ContextRead::<RopeDefectCtx<FineScanCtx>>::read(ctx).result.clone();
-                    let slice_ix = conf.scale_slice_to_db(*ContextRead::<MetaCtx>::read(ctx));
+                    let (slice_ix, segment_ix) = match *ContextRead::<MetaCtx>::read(ctx) {
+                        Some(meta) => (conf.scale_slice_to_db(meta), meta),
+                        None => return,
+                    };
                     if !defects.is_empty() {
-                        log::warn!("{dbg1}.run | Slice {slice_ix} - Defects detected");
+                        log::debug!("{dbg1}.run | Slice {slice_ix} (camera segment {segment_ix}) - Defects detected");
                         defects.iter().enumerate().for_each(|(i, defect)| {
-                            log::warn!("{dbg1}.run | Slice {slice_ix} - Defect {:?} detected", defect);
+                            log::debug!("{dbg1}.run | Slice {slice_ix} - Defect {:?} detected", defect);
                             let defect_id = match defect {
                                 RopeDefectKind::Expansion(_, _) => "expansion",
                                 RopeDefectKind::Compressing(_, _) => "compressing",
@@ -240,8 +249,12 @@ impl Service for RopeDefect {
                                 conf.defect_detection.normalize.cropping.width,
                                 conf.defect_detection.normalize.cropping.y,
                                 conf.defect_detection.normalize.cropping.height,
-                                Initial::new(
-                                    InitialCtx::new(),
+                                Rotate::new(
+                                    conf.defect_detection.normalize.rotate.unwrap_or_default(),
+                                    Initial::new(
+                                        InitialCtx::new(),
+                                    ),
+                                    false
                                 ),
                                 true,
                             ),
@@ -296,15 +309,12 @@ impl Service for RopeDefect {
                                 'camera: while !exit.load(Ordering::Acquire) {
                                     match camera_stream.recv_timeout(RECV_TIMEOUT) {
                                         Ok(frame) => {
-                                            // Запускать детекцию иммет смысл если позиция каната инициализирована
-                                            if inputs.cam_segment_ix().load().is_some() {
-                                                prev_index = Self::detection(
-                                                    &dbg,
-                                                    frame,
-                                                    &defect,
-                                                    prev_index,
-                                                );
-                                            }
+                                            prev_index = Self::detection(
+                                                &dbg,
+                                                frame,
+                                                &defect,
+                                                prev_index,
+                                            );
                                         }
                                         Err(crate::domain::RecvTimeoutError::Timeout) => {}
                                         Err(err) => {

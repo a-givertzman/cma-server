@@ -11,7 +11,6 @@ pub struct Inputs {
     listeners: Arc<FxDashMap<String, Sender<Point>>>,
     conf: FrdmServiceConf,
     rope: Arc<Rope>,
-    rope_pos: Arc<AtomicUsizeOption>,
     cam_segment_ix: Arc<AtomicUsizeOption>,
     services: Arc<Services>,
     scheduler: Scheduler,
@@ -46,7 +45,6 @@ impl Inputs {
             listeners: Arc::new(FxDashMap::default()),
             conf: conf.clone(),
             rope,
-            rope_pos: Arc::new(AtomicUsizeOption::new(None)),
             cam_segment_ix: Arc::new(AtomicUsizeOption::new(None)),
             services,
             scheduler,
@@ -85,7 +83,6 @@ impl Inputs {
             listeners: Arc::new(FxDashMap::default()),
             conf: conf.clone(),
             rope,
-            rope_pos: Arc::new(AtomicUsizeOption::new(None)),
             cam_segment_ix: Arc::new(AtomicUsizeOption::new(None)),
             services: Arc::new(Services::new(
                 &dbg,
@@ -111,7 +108,6 @@ impl Inputs {
             let pos = val * 1000.0;
             log::debug!("{}.insert | Rope position '{}' mm: {:?}", self.dbg, key, pos);
             let pos = pos.round() as usize;
-            self.rope_pos.store(Some(pos));
             self.cam_segment_ix.store(self.rope.segment_index(pos));
         }
         self.inputs.insert(key.clone(), Some(val));
@@ -191,7 +187,6 @@ impl Service for Inputs where {
         let inputs = self.inputs.clone();
         let listeners = self.listeners.clone();
         let rope = self.rope.clone();
-        let rope_pos = self.rope_pos.clone();
         let cam_segment_ix = self.cam_segment_ix.clone();
         let service_waiting = ServiceWaiting::new(&name, conf.wait_started);
         let service_release = service_waiting.release();
@@ -216,7 +211,6 @@ impl Service for Inputs where {
                                 log::debug!("{dbg}.run | Event '{}', value: {:?}", name, event.value());
                                 if name == conf.rope_deprecation.crane.rope.pos {
                                     let pos = (event.to_double().as_double().value * 1000.0).round() as usize;
-                                    rope_pos.store(Some(pos));
                                     cam_segment_ix.store(rope.segment_index(pos));
                                 }
                                 match &event {
