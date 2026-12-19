@@ -11,7 +11,6 @@ pub struct Inputs {
     listeners: Arc<FxDashMap<String, Sender<Point>>>,
     conf: FrdmServiceConf,
     rope: Arc<Rope>,
-    rope_pos: Arc<AtomicUsizeOption>,
     cam_segment_ix: Arc<AtomicUsizeOption>,
     services: Arc<Services>,
     scheduler: Scheduler,
@@ -33,14 +32,19 @@ impl Inputs {
     ) -> Self {
         let name = Name::new(parent, "Inputs");
         let dbg = Dbg::new(name.parent(), name.me());
-        let rope = Arc::new(Rope::new(&name, conf.rope_defect.camera_offset, conf.rope_defect.segment, conf.rope_defect.segment_threshold));
+        let rope = Arc::new(Rope::new(
+            &name,
+            conf.rope_deprecation.crane.rope.length,
+            conf.rope_defect.camera_offset,
+            conf.rope_defect.segment,
+            conf.rope_defect.segment_threshold,
+        ));
         Self {
             name,
             inputs: Arc::new(FxDashMap::default()),
             listeners: Arc::new(FxDashMap::default()),
             conf: conf.clone(),
             rope,
-            rope_pos: Arc::new(AtomicUsizeOption::new(None)),
             cam_segment_ix: Arc::new(AtomicUsizeOption::new(None)),
             services,
             scheduler,
@@ -61,7 +65,13 @@ impl Inputs {
     ) -> Self {
         let name = Name::new(parent, "Inputs");
         let dbg = Dbg::new(name.parent(), name.me());
-        let rope = Arc::new(Rope::new(&name, conf.rope_defect.camera_offset, conf.rope_defect.segment, conf.rope_defect.segment_threshold));
+        let rope = Arc::new(Rope::new(
+            &name,
+            conf.rope_deprecation.crane.rope.length,
+            conf.rope_defect.camera_offset,
+            conf.rope_defect.segment,
+            conf.rope_defect.segment_threshold,
+        ));
         let tp = ThreadPool::new(&dbg, Some(4));
         let inputs = Arc::new(FxDashMap::default());
         for (key, val) in data {
@@ -73,7 +83,6 @@ impl Inputs {
             listeners: Arc::new(FxDashMap::default()),
             conf: conf.clone(),
             rope,
-            rope_pos: Arc::new(AtomicUsizeOption::new(None)),
             cam_segment_ix: Arc::new(AtomicUsizeOption::new(None)),
             services: Arc::new(Services::new(
                 &dbg,
@@ -99,7 +108,6 @@ impl Inputs {
             let pos = val * 1000.0;
             log::debug!("{}.insert | Rope position '{}' mm: {:?}", self.dbg, key, pos);
             let pos = pos.round() as usize;
-            self.rope_pos.store(Some(pos));
             self.cam_segment_ix.store(self.rope.segment_index(pos));
         }
         self.inputs.insert(key.clone(), Some(val));
@@ -141,12 +149,6 @@ impl Inputs {
         }
     }
     ///
-    /// Returns cerrent rope position (mm) under the camera
-    #[allow(unused)]
-    pub fn pos_at_cam(&self) -> Option<f64> {
-        self.rope_pos.load().map(|pos| self.rope.pos_at_cam(pos) as f64)
-    }
-    ///
     /// Returns Rope segment index under the camera, from 0
     ///
     /// Returns `Some(ix)` if camera position aligned to the beginning of segment with acceptable accuracy,
@@ -185,7 +187,6 @@ impl Service for Inputs where {
         let inputs = self.inputs.clone();
         let listeners = self.listeners.clone();
         let rope = self.rope.clone();
-        let rope_pos = self.rope_pos.clone();
         let cam_segment_ix = self.cam_segment_ix.clone();
         let service_waiting = ServiceWaiting::new(&name, conf.wait_started);
         let service_release = service_waiting.release();
@@ -210,7 +211,6 @@ impl Service for Inputs where {
                                 log::debug!("{dbg}.run | Event '{}', value: {:?}", name, event.value());
                                 if name == conf.rope_deprecation.crane.rope.pos {
                                     let pos = (event.to_double().as_double().value * 1000.0).round() as usize;
-                                    rope_pos.store(Some(pos));
                                     cam_segment_ix.store(rope.segment_index(pos));
                                 }
                                 match &event {
