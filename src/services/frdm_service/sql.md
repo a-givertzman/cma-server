@@ -126,8 +126,8 @@ begin
         select fdi.image_id
         from public.frdm_defect_image fdi
         where fdi.slice = slice_ and fdi.defect = defect_ and fdi.camera = camera_
-        order by fdi.created asc, fdi.image_id asc -- самые старые в начале
-        offset keep_ -- пропускаем первые keep_ (свежих) и берем все, что дальше
+        order by fdi.created desc, fdi.image_id desc -- самые свежие в начале
+        offset keep_ -- пропускаем keep_ самых свежих, удаляем остальные (устаревшие)
     )
     delete from public.frdm_defect_image
     where image_id in (select image_id from to_delete)
