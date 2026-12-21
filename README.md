@@ -28,10 +28,36 @@ Handling data on fly
   - `cargo test --features=plot` or
   - `cargo run --features=plot`
 
+---
+
 ## Additional functions (built on basic)
 
 - [History service](#2-history-service) - simple storing events into the database
 - [Fault Recorder Service](#3-fault-recorder-service) - store operating cycle and standart fault recorder information into the database
+
+---
+
+## CLI
+
+`cma-server [OPTIONS]`
+
+| Argument | Description |
+| --- | --- |
+| `-c, --config <FILE>...` | Paths to configuration files separated by spaces. Defaults to `config.yaml` in the current directory |
+| `--clear` | Clear the terminal at startup |
+| `--log-level <LEVEL>` | Logging level: `info` (default), `debug`, `trace`, `warn`, `error`, `off` |
+| `-h, --help` | Print help |
+| `-V, --version` | Print version |
+
+Examples:
+
+- `cma-server --config my-conf.yaml`
+- `cma-server --config my-conf.yaml cma-recorder.yaml`
+- `cma-server --log-level debug --clear`
+- `cargo run --release -- --log-level debug`
+- `cargo run --release -- --config my-conf.yaml cma-recorder.yaml`
+
+---
 
 ## Function diagram
 
