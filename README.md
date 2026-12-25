@@ -70,9 +70,9 @@ Examples:
   - Шум растёт пропорционально значению (мультипликативный) и диапазон широкий (на порядки) → относительный порог от текущего значения с защитным минимумом.
   - Если сигнал меняет знак (например, температура -20…+20 °C или переток мощности), даже при мультипликативном шуме лучше брать абсолютный порог от span, иначе около нуля понадобится очень тщательный подбор «пола»
 3. **Какова роль сигнала в системе?**
-  - Защиты и блокировки: максимальная чувствительность, `factor = 0` (мгновенная фиксация без накопления), `pct = 0.1–0.3 %`.
-  - Регулирование и оперативный контроль: высокая чувствительность, factor = 0.5–1.0, pct = 0.2–0.5 %.
-  - Общий мониторинг и архив трендов: средняя/низкая чувствительность, factor < 0.5, pct = 0.5–2.0 % (по таблице ниже).
+  - Защиты и блокировки: максимальная чувствительность, `tau` не задавать (мгновенная фиксация без накопления), `pct = 0.1–0.3 %`.
+  - Регулирование и оперативный контроль: высокая чувствительность, `tau = 0.5–2 с`, `pct = 0.2–0.5 %`.
+  - Общий мониторинг и архив трендов: средняя/низкая чувствительность, `tau = 2–100 с`, `pct = 0.5–2.0 %` (по таблице ниже).
 
     $$ threshold = span · pct/100 $$
 
@@ -83,28 +83,45 @@ Examples:
 
 ### Сигналы по чувствительности
 
-| Группа | Признаки | Примеры | `threshold` | `factor` | Поведение |
+| Чувствительность | `threshold` | `tau` | `factor,<br>1/сек` | Примеры | Поведение |
 |---|---|---|---|---|---|
-| **G0. Точное значение, без фильтра** | единичный отсчёт — факт; целочисленное/кодированное; шума по природе нет | счётчики циклов/штук/метров, позиция энкодера, номер шага программы, регистры команд/уставок, коды состояний, флаги (`Bool` — всегда `FilterEmpty`) | `filters` не задавать (или `threshold: 0.0`) | — | проходит любое изменение; `FilterEmpty` |
-| **G1. Высокая чувствительность** | участвует в управлении/защите; задержка недопустима; аддитивный шум мал | давление/момент/ток/скорость в контуре, положение штока, усилие, угол LVDT | 0.1–0.5 % span | 0 (или 0.5–1.0 для лёгкого сглаживания) | значимые изменения — мгновенно; шум ниже порога отсекается |
-| **G2. Средняя** | технологический мониторинг и тренд; шум заметен; задержка 0.5–2 с допустима | температуры, расход, уровень, обороты, RMS вибрации | 0.5–1 % span | 0.2–0.5 | большие — сразу; малые устойчивые — через `m` тактов |
-| **G3. Низкая / сжатие трендов** | только история/мониторинг; задержка в секунды допустима | медленные температуры, нагрузка крана для live-событий, уровни, тренды | 1–2 % span (или адаптивно, как в `cma-recorder.yaml`) | 0.05–0.1 | сильное подавление шума; устойчивые изменения доставляются с задержкой |
-| **G4. Относительный порог** | шум пропорционален значению; широкий диапазон; есть околонулевые значения | момент/скорость/расход/вибрация в % от уровня, давление при широком диапазоне | пол 0.1–0.5 % span + `relative` 0.005–0.02 (0.5–2 %) | как в G1–G3 | `limit = max(threshold, relative·|last|)` |
+| **G0<br>Точное значение, без фильтра** | `filters` не задавать (или `threshold: 0.0`) | — | — | Значения `Bool`, счётчики циклов/штук/метров, позиция энкодера, номер шага программы, регистры команд/уставок, коды состояний, флаги |проходит любое изменение; `FilterEmpty` |
+| **G1<br>Высокая чувствительность** | 0.1–0.5 % span | 0.5 .. 2 с | 0.5–2.0 | давление/момент/ток/скорость в контуре, положение штока, усилие, угол LVDT | значимые изменения — мгновенно; шум ниже порога отсекается |
+| **G2<br>Средняя** | 0.5–1 % span | 2 .. 10 с | 0.1–0.5 | температуры, расход, уровень, обороты, RMS вибрации | большие — сразу; малые устойчивые — через `T = tau · threshold / \|d\|` |
+| **G3<br>Низкая / сжатие трендов** | 1–2 % span (или адаптивно, как в `cma-recorder.yaml`) | 10 .. 100 с | 0.01–0.1 | медленные температуры, уровни, тренды | сильное подавление шума; устойчивые изменения доставляются с задержкой |
+| G4<br>Относительный порог<br>(не реализован) | пол 0.1–0.5 % span + `relative` 0.005–0.02 (0.5–2 %) | как в G1–G3 | как в G1–G3 | момент/скорость/расход/вибрация в % от уровня, давление при широком диапазоне | `limit = max(threshold, relative·\|last\|)` |
 
-### Как понимать `factor`
+### Признаки сигналов по чувствительности
 
-- `factor = 0` — абсолютный порог, мгновенная доставка при `|Δ| ≥ threshold`.
-- `factor > 0` — большие изменения (`|Δ| ≥ threshold`) по-прежнему мгновенно; устойчивое малое отклонение доставляется через `m` вызовов.
+- **G0. Точное значение, без фильтра**: единичный отсчёт — факт; целочисленное/кодированное; шума по природе нет
+- **G1. Высокая чувствительность**: участвует в управлении/защите; задержка недопустима; аддитивный шум мал
+- **G2. Средняя**: технологический мониторинг и тренд; шум заметен; задержка 0.5–2 с допустима
+- **G3. Низкая / сжатие трендов**: только история/мониторинг; задержка в секунды допустима
+- **G4. Относительный порог**: шум пропорционален значению; широкий диапазон; есть околонулевые значения
 
-| `factor` | `m` при `d = 0.5·threshold` | При опросе 100 мс |
-|---|---|---|
-| 1.0 | 2 | 0.2 с |
-| 0.5 | 4 | 0.4 с |
-| 0.2 | 10 | 1.0 с |
-| 0.1 | 20 | 2.0 с |
-| 0.05 | 40 | 4.0 с |
+### Как понимать `tau` и `factor`
 
-- `factor > 1` — ускоряет накопление (эффективный порог `threshold/factor`).
+> в конфигурации сервиса `Task` параметр `tau` пока не поддерживается, все еще используем `factor = 1 / tau`.
+
+- `tau` не задан (или `0s`) — только абсолютный порог: значение проходит сразу при `|Δ| > threshold`.
+- `tau > 0` — добавляется интегратор: большие изменения (`|Δ| > threshold`) проходят сразу,
+  малое устойчивое отклонение накапливается и проходит, когда интеграл превысит `threshold`.
+- `tau` задаётся длительностью: `500ms`, `1s`, `2m` (единицы `ns / us / ms / s / m / h`).
+- `factor = 1 / tau` — скорость накопления, 1/с (устарел, вычисляется из `tau` везде кроме сервиса `Task`).
+
+$ T = \frac{tau \cdot threshold}{|d|}\ \text{с} $
+
+`tau` — время, за которое отклонение, равное порогу (`|d| = threshold`), накопится до срабатывания.
+
+| Категория | `tau` | `T`<br>при `d = 0.5·threshold` | `T`<br>при `d = 0.1·threshold` |
+|---|---|---|---|
+| Высокая | 0.5..2 с | 1..4 с | 5..20 с |
+| Средняя | 2..10 с | 4..20 с | 20..100 с |
+| Низкая | 10..100 с | 20..200 с | 100..1000 с |
+
+- Предел: `tau > 600 с` — `max_dt` срезается до 240 с; `tau` не должна быть меньше 5–10 шагов опроса.
+- Шум `|Δ| ≤ 0.05·threshold` не накапливается; возврат сигнала в эту зону сбрасывает накопленное.
+- После паузы в накопление засчитывается не более `0.4 · tau` с (защита от всплесков).
 - Для `Int`-сигналов задавать целое `threshold` (иначе `22.5` даёт фактический порог 23).
 
 ---
@@ -868,8 +885,8 @@ Such as:
             offset: 0               #   0..65535
             bit: 0                  #   0..255 (Optional)
         filters:                    # Filter conf, using such filter, point can be filtered immediately after input's parser
-            threshold: 5.0          #   Absolute threshold delta
-            factor: 0.1             #   Multiplier for absolute threshold delta - in this case the delta will be accumulated
+            threshold: 5.0          #   Absolute deadband: passes if |last - value| > threshold (1..5 % of span)
+            tau: 1s                 #   Integration time constant: 500ms / 1s / 2m; absent or 0s - absolute threshold only. (0.5..100 s)
         comment: Test Point Bool,   # Description to the point (Optional)
 ```
 
@@ -932,22 +949,22 @@ For specific protocols can have custom implementations
 
 ##### PointConfig.filters
 
-Sequence of the prefilters - executed during parsing data points from the protocol line
-Allows to avoid unnecessary transmissions of the same value
+Sequence of the prefilters - executed during parsing data points from the protocol line.
+Allows to avoid unnecessary transmissions of the same value.
 
-- threshold - float insensitivity parameter to the absolute changes of the value,  
-    1).
-    $$delta = \mid value_i - value_{i-1}\mid;$$
-    2).
-    $$delta > threshold :\quad value updated$$
-    $$delta \leq threshold :\quad value ignored$$
+- `threshold` - absolute deadband:
+    $$\Delta = \mid value - last \mid;$$
+    $$\Delta > threshold :\quad value\ updated$$
+    $$\Delta \leq threshold :\quad value\ ignored$$
 
-- factor - integral factor, if present:  
-    1).
-    $$delta = delta_{i-1} + \mid (value_i - value_{i-1})\mid factor;$$
-    2).
-    $$delta > threshold :\quad value updated$$
-    $$delta \leq threshold :\quad value ignored$$
+- `tau` - integration time constant, duration (`500ms`, `1s`, `2m`; optional; absent or `0s` - absolute threshold only).
+  Deviation from `last` is accumulated over time:
+    $acc \mathrel{+}= (last - prev) \cdot \frac{dt}{tau}$
+    $\mid acc \mid > threshold :\quad value\ updated$
+    $\mid acc \mid \leq threshold :\quad value\ ignored$
+  Response time at steady deviation `d`: `T = tau * threshold / |d|`, s.
+  Noise `|Δ| <= 0.05 * threshold` is not accumulated; returning into the noise zone resets `acc`.
+- `factor` - deprecated, use `tau` (`factor = 1 / tau`, 1/s).
 
 </details>
 
@@ -978,7 +995,7 @@ Allows to avoid unnecessary transmissions of the same value
     "type":"String",    Bool / Int / Real / Double / String
     "value":"{
         "Point.Name.0":{"address":{"bit":0,"offset":0},"alarm":0,"comment":"Test Point Bool","filters":{"threshold":5.0},"type":"Bool"},
-        "Point.Name.1":{"address":{"bit":0,"offset":0},"alarm":0,"comment":"Test Point Bool","filters":{"factor":0.1,"threshold":5.0},"type":"Bool"},
+        "Point.Name.1":{"address":{"bit":0,"offset":0},"alarm":0,"comment":"Test Point Bool","filters":{"tau":1s,"threshold":5.0},"type":"Bool"},
         "PointName1":{"address":{"offset":0},"comment":"Test Point","history":"r","type":"Int"},
         "PointName2":{"address":{"offset":0},"alarm":4,"comment":"Test Point","type":"Int"},
         "PointName3":{"address":{"offset":12},"comment":"Test Point","history":"w","type":"Int"},

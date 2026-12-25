@@ -1299,7 +1299,7 @@ service Task RecorderTask:
     let craneLoadFiltered:
         input fn Threshold:
             threshold: craneLoadThreshold
-            factor: const real 0.05
+            factor: const real 1.0
             input: craneLoad
     #
     # Threshold for Winch1 load, used to compress leve data
@@ -1320,7 +1320,7 @@ service Task RecorderTask:
     let winch1LoadFiltered:
         input fn Threshold:
             threshold: winch1LoadThreshold
-            factor: const real 0.05
+            factor: const real 1.0
             input: winch1Load
     # #
     # # Threshold for Winch2 load, used to compress leve data
@@ -1341,7 +1341,7 @@ service Task RecorderTask:
     # let winch2LoadFiltered:
     #     input fn Threshold:
     #         threshold: winch2LoadThreshold
-    #         factor: const real 0.05
+    #         factor: const real 1.0
     #         input: winch2Load
     # #
     # # Threshold for Winch3 load, used to compress leve data
@@ -1362,7 +1362,7 @@ service Task RecorderTask:
     # let winch3LoadFiltered:
     #     input fn Threshold:
     #         threshold: winch3LoadThreshold
-    #         factor: const real 0.05
+    #         factor: const real 1.0
     #         input: winch3Load
     #
     # Export operating events into the database

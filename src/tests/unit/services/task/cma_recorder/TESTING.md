@@ -54,6 +54,6 @@
 | Латинский префикс (Test ID) | Фича / Узел графа | Пояснение для тестов |
 | --- | --- | --- |
 | `live_dynamic_deadband` | Динамический порог | Расчет плавающего `craneLoadThreshold` через `PiecewiseLineApprox` (от 30% на пустом крюке до 0.1% на максималках). |
-| `live_load_filter` | Компрессия нагрузки | Отсечение шума датчиков веса (`FnThreshold` с фактором 0.05). |
+| `live_load_filter` | Компрессия нагрузки | Отсечение шума датчиков веса (`FnThreshold` с `factor = 1.0` (`tau = 1 с`)). |
 | `live_export_load` | Экспорт телеметрии веса | Отправка отфильтрованных значений `CraneLoadEvent` и `WinchXLoadEvent` в очередь API. |
 | `live_export_safety` | Экспорт событий безопасности | Моментальная отправка событий `CraneMOPS` и `CraneAOPS` строго при изменении состояния (`FnIsChangedValue`). |

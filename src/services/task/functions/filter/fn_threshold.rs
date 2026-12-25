@@ -14,19 +14,25 @@ use crate::{
 /// Особенности работы:
 /// - **enable**: (Через декоратор FnEnable) Управление жизненным циклом. 
 ///   Режим Cold полностью сбросит накопленную дельту и вернет None.
-/// - Если `factor` не задан: работает как детектор абсолютного скачка.
-///   Пропускает значение только если `|текущее - предыдущее| > threshold`.
-/// - Если `factor` задан: работает как интегратор отклонения. 
-///   Каждый такт накапливает дельту: `sum += |текущее - предыдущее| * factor * dt`.
-///   Пропускает значение, когда сумма превышает порог.
+/// - Абсолютный порог (действует всегда): значение проходит, если `|value - last| > threshold`.
+/// - Если `factor` задан (`> 0.0`), включается интегратор: за истёкший интервал `dt`
+///   (по `Instant`, ограничен `max_dt = 0.4 / factor` с) накапливается отклонение
+///   `(last - prev) * factor * dt`; значение проходит, когда `|acc| > threshold`.
+///   Время срабатывания при устойчивом отклонении `d`: `T = threshold / (|d| * factor)`, с.
+///   `factor` — скорость накопления, 1/с (`factor = 1 / tau`); подбор значений — см. README
+///   «Threshold | Рекомендации по подбору значений».
+/// - Шум `|last - prev| <= 0.05 * threshold` не накапливается; возврат значения в зону шума
+///   вокруг `last` (`|value - last| <= 0.05 * threshold`) сбрасывает `acc`.
+/// - При срабатывании `acc` сбрасывается в 0.
+/// - Первое значение после старта / `reset` проходит сразу и становится базой `last`.
 /// 
 /// **Example**
 /// 
 /// ```yaml
 /// fn Threshold:
 ///     enable: const bool true     # optional, default true
-///     threshold: const real 0.5   # absolute threshold if [factor] is not specified
-///     factor: const real 0.1      # optional, use for integral threshold
+///     threshold: const real 0.5   # absolute deadband
+///     factor: const real 1.0      # optional, integration rate, 1/s (0 or absent - absolute threshold only)
 ///     input: point real '/App/Service/Point.Name'
 /// ```
 #[derive(Debug)]
@@ -43,8 +49,8 @@ impl FnThreshold {
     ///
     /// ### Creates `FnThreshold` new instance
     /// * `parent` - Идентификатор родительского узла.
-    /// * `threshold` - Узел, задающий порог срабатывания.
-    /// * `factor` - Узел весового коэффициента (опционально, для интегрального режима).
+    /// * `threshold` - Порог срабатывания.
+    /// * `factor` - Скорость накопления, 1/с (опционально, для интегрального режима).
     /// * `input` - Входной сигнал для фильтрации.
     #[allow(dead_code)]
     pub fn new(parent: impl Into<String>, threshold: FnOutRef, factor: Option<FnOutRef>, input: FnOutRef) -> Self {
@@ -108,37 +114,38 @@ impl FnOut for FnThreshold {
             PointType::Bool | PointType::Int | PointType::Real | PointType::Double => threshold.to_double().as_double().value,
             _ => return Err(concat_string!(self.id, ".out | Invalid threshold type '", threshold.typ().to_string(), "'")),
         };
-        self.filter = self.filter.with_threshold(threshold);
-        if let Some(factor) = factor {
-            let Some(factor) = flow.ignore(factor)? else { return Ok(None) };
-            log::trace!("{}.out | factor: {:?}", self.id, factor);
-            let factor = match factor.typ() {
-                PointType::Bool | PointType::Int | PointType::Real | PointType::Double => factor.to_double().as_double().value,
-                _ => return Err(concat_string!(self.id, ".out | Invalid factor type '", factor.typ().to_string(), "'")),
-            };
-            self.filter = self.filter.with_factor(factor);
-        }
-        if flow.is_old() {
-            let value = match self.filter.last() {
-                Some(val) => val,
-                None => match input.typ() {
-                    PointType::Bool | PointType::Int | PointType::Real | PointType::Double => input.to_double().as_double().value,
-                    _ => return Err(concat_string!(self.id, ".out | Invalid input type '", input.typ().to_string(), "'")),
-                },
-            };
-            let value = Self::point(&self.id, &input, value)?;
-            return flow.wrap_old(value);
-        }
+        let rate_per_sec = match factor {
+            Some(factor) => {
+                let Some(factor) = flow.ignore(factor)? else { return Ok(None) };
+                log::trace!("{}.out | factor: {:?}", self.id, factor);
+                match factor.typ() {
+                    PointType::Bool | PointType::Int | PointType::Real | PointType::Double => factor.to_double().as_double().value,
+                    _ => return Err(concat_string!(self.id, ".out | Invalid factor type '", factor.typ().to_string(), "'")),
+                }
+            }
+            None => self.filter.rate_per_sec(),
+        };
+        // if flow.is_old() {
+        //     let value = match self.filter.last() {
+        //         Some(val) => val,
+        //         None => match input.typ() {
+        //             PointType::Bool | PointType::Int | PointType::Real | PointType::Double => input.to_double().as_double().value,
+        //             _ => return Err(concat_string!(self.id, ".out | Invalid input type '", input.typ().to_string(), "'")),
+        //         },
+        //     };
+        //     let value = Self::point(&self.id, &input, value)?;
+        //     return flow.wrap_old(value);
+        // }
         let value = match input.typ() {
             PointType::Bool | PointType::Int | PointType::Real | PointType::Double => input.to_double().as_double().value,
             _ => return Err(concat_string!(self.id, ".out | Invalid input type '", input.typ().to_string(), "'")),
         };
         log::trace!("{}.out | input: {:?}", self.id, value);
-        match self.filter.add(value) {
+        match self.filter.add_with(value, threshold, rate_per_sec) {
             Some(new_val) => {
                 let point = Self::point(&self.id, &input, new_val)?;
                 log::trace!("{}.out | Threshold new value: {:?}", self.id, point);
-                flow.wrap(point)
+                flow.wrap_new(point)
             },
             None => {
                 let point = Self::point(&self.id, &input, self.filter.last().unwrap_or(value))?;
