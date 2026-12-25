@@ -19,15 +19,19 @@ use services::app::app::App;
 use crate::domain::cli::cli::Cli;
 
 fn main() {
-    DebugSession::new()
-        .filter(LogLevel::Debug)
-        .module("sal_sync::thread_pool", LogLevel::Info)
-        .init().unwrap();
     let dbg = Dbg::own("main");
-    if let Err(err) = std::process::Command::new("clear").status() {
-        log::debug!("{dbg} | Can't clear terminal, error: {:?}", err);
-    }
     let cli = Cli::parse();
+    #[cfg(target_os = "linux")]
+    {
+        if cli.clear {
+            let _ = std::process::Command::new("clear").status();
+        }
+    }
+    DebugSession::new()
+        .filter(cli.log_level.unwrap_or(LogLevel::Info))
+        .module("sal_sync::thread_pool", cli.log_level.unwrap_or(LogLevel::Info))
+        .init().unwrap();
+
     let path = cli.config.map_or_else(
         || vec![PathBuf::from("config.yaml")],
         |args| {

@@ -1,0 +1,195 @@
+warning: `cma-server` (bin "cma-server") generated 197 warnings (run `cargo fix --bin "cma-server" -p cma-server` to apply 87 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.20s
+     Running `target/release/cma-server --config src/tests/integration/frdm_server/0.3.2/TC-02/frdm_settings_test.yaml src/tests/integration/frdm_server/0.3.2/TC-02/frdm-config.yaml`
+2026-12-20T13:49:08.619437Z  INFO cma_server::services::app::app: App.run | Configuration path: 'src/tests/integration/frdm_server/0.3.2/TC-02/frdm_settings_test.yaml'
+2026-12-20T13:49:08.619451Z  INFO cma_server::services::app::app: App.run | Configuration path: 'src/tests/integration/frdm_server/0.3.2/TC-02/frdm-config.yaml'
+2026-12-20T13:49:08.619454Z  INFO cma_server::conf::app::app_config: AppConfig.read | Reading configuration files...
+2026-12-20T13:49:08.619466Z  INFO cma_server::conf::app::app_config: AppConfig.read | 	 'src/tests/integration/frdm_server/0.3.2/TC-02/frdm_settings_test.yaml' - Ok
+2026-12-20T13:49:08.619496Z  INFO cma_server::conf::app::app_config: AppConfig.read | 	 'src/tests/integration/frdm_server/0.3.2/TC-02/frdm-config.yaml' - Ok
+2026-12-20T13:49:08.620053Z  INFO cma_server::conf::app::app_config: AppConfig.read | Reading configuration files - Ok
+2026-12-20T13:49:08.620872Z DEBUG sal_sync::services::conf::services_conf: AppConfig(/App)/ServicesConf.new | name: /AppConfig(/App)/ServicesConf
+2026-12-20T13:49:08.620890Z DEBUG sal_sync::services::conf::services_conf: AppConfig(/App)/ServicesConf.new | retain: RegistryConf { path: Some("assets/retain/"), point: Some(PointRegistryConf { path: "point/id.json", api: Some(PointRegistryApiConf { table: "public.tags", address: "192.168.120.199:8080", auth_token: "123!@#", database: "crane_data_server" }) }) }
+2026-12-20T13:49:08.620936Z DEBUG cma_server::conf::app::app_config: AppConfig(/App).new | service 'MultiQueue'
+2026-12-20T13:49:08.620965Z DEBUG cma_server::conf::app::app_config: AppConfig(/App).new | service 'CacheService': 'MainCache'
+2026-12-20T13:49:08.620982Z DEBUG cma_server::conf::app::app_config: AppConfig(/App).new | service 'VirtualDevice': 'VirtualIed15'
+2026-12-20T13:49:08.620989Z DEBUG cma_server::conf::app::app_config: AppConfig(/App).new | service 'ApiClient'
+2026-12-20T13:49:08.620996Z DEBUG cma_server::conf::app::app_config: AppConfig(/App).new | service 'TcpServer'
+2026-12-20T13:49:08.621029Z DEBUG cma_server::conf::app::app_config: AppConfig(/App).new | service 'FrdmService'
+2026-12-20T13:49:08.621055Z  INFO cma_server::services::app::app: /App.run | Starting application...
+2026-12-20T13:49:08.621799Z  INFO cma_server::services::app::app: /App.run |     Configuring services...
+2026-12-20T13:49:08.621803Z  INFO cma_server::services::app::app: /App.run |         Configuring service: MultiQueue()...
+2026-12-20T13:49:08.622152Z  INFO sal_sync::services::multi_queue::multi_queue_conf: /App/MultiQueue.new | ConfTree.get_send_to_many | Parameter 'send-to' - is empty
+2026-12-20T13:49:08.622209Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/MultiQueue' ...
+2026-12-20T13:49:08.622216Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/MultiQueue' - Ok
+2026-12-20T13:49:08.622218Z  INFO cma_server::services::app::app: /App.run |         Configuring service: MultiQueue() - ok
+
+2026-12-20T13:49:08.622220Z  INFO cma_server::services::app::app: /App.run |         Configuring service: CacheService(MainCache)...
+2026-12-20T13:49:08.622228Z DEBUG cma_server::services::cache::cache_service_conf: CacheServiceConf(MainCache).new | name: /App/MainCache
+2026-12-20T13:49:08.622230Z DEBUG cma_server::services::cache::cache_service_conf: CacheServiceConf(MainCache).new | retain: true
+2026-12-20T13:49:08.622235Z DEBUG cma_server::services::cache::cache_service_conf: CacheServiceConf(MainCache).new | retain-delay: 30s
+2026-12-20T13:49:08.622239Z DEBUG cma_server::services::cache::cache_service_conf: CacheServiceConf(MainCache).new | subscribe: ConfSubscribe { id: "ConfSubscribe", conf: Mapping {"/App/MultiQueue": Mapping {"Inf": Sequence []}} }
+2026-12-20T13:49:08.622246Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/MainCache' ...
+2026-12-20T13:49:08.622249Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/MainCache' - Ok
+2026-12-20T13:49:08.622250Z  INFO cma_server::services::app::app: /App.run |         Configuring service: CacheService(MainCache) - ok
+
+2026-12-20T13:49:08.622252Z  INFO cma_server::services::app::app: /App.run |         Configuring service: VirtualDevice(VirtualIed15)...
+2026-12-20T13:49:08.626224Z DEBUG cma_server::services::virtual_device::virtual_device_conf: VirtualDeviceConf 'VirtualIed15'.new | inputs: [
+    "/App/ied14/db906_visual_data/Winch1.Load",
+]
+2026-12-20T13:49:08.629794Z DEBUG cma_server::services::virtual_device::virtual_device_conf: VirtualDeviceConf 'VirtualIed15'.new | results: [
+    "/App/VirtualIed15/winch1-rope_length: Sql(SqlResult { name: \"/App/VirtualIed15/winch1-rope_length\", typ: Real, sql: \"select value from frdm_settings where id = 'winch1-rope_length';\", delay: ConfDuration { value: 200, unit: Millis } })",
+    "/App/VirtualIed15/winch1-defect_slices: Sql(SqlResult { name: \"/App/VirtualIed15/winch1-defect_slices\", typ: Real, sql: \"select value from frdm_settings where id = 'winch1-defect_slices';\", delay: ConfDuration { value: 200, unit: Millis } })",
+    "/App/VirtualIed15/winch1-deprecation_slices: Sql(SqlResult { name: \"/App/VirtualIed15/winch1-deprecation_slices\", typ: Real, sql: \"select value from frdm_settings where id = 'winch1-deprecation_slices';\", delay: ConfDuration { value: 200, unit: Millis } })",
+]
+2026-12-20T13:49:08.629823Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/VirtualIed15' ...
+2026-12-20T13:49:08.629828Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/VirtualIed15' - Ok
+2026-12-20T13:49:08.629831Z  INFO cma_server::services::app::app: /App.run |         Configuring service: VirtualDevice(VirtualIed15) - ok
+
+2026-12-20T13:49:08.629833Z  INFO cma_server::services::app::app: /App.run |         Configuring service: ApiClient()...
+2026-12-20T13:49:08.630168Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/ApiClient' ...
+2026-12-20T13:49:08.630173Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/ApiClient' - Ok
+2026-12-20T13:49:08.630176Z  INFO cma_server::services::app::app: /App.run |         Configuring service: ApiClient() - ok
+
+2026-12-20T13:49:08.630178Z  INFO cma_server::services::app::app: /App.run |         Configuring service: TcpServer()...
+2026-12-20T13:49:08.630186Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | name: /App/TcpServer
+2026-12-20T13:49:08.630190Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | address: 192.168.120.199:16688
+2026-12-20T13:49:08.630199Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | cycle: None
+2026-12-20T13:49:08.630346Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | reconnectCycle: Some(1s)
+2026-12-20T13:49:08.630355Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | keepTimeout: 10s
+2026-12-20T13:49:08.630359Z DEBUG cma_server::services::server::jds_auth: TcpServerAuth.new | value: ConfTree { dbg: "ConfTree", key: "auth-secret", conf: Mapping {"pass": String("12345")} }
+2026-12-20T13:49:08.630365Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | auth: Secret(AuthSecret { token: "12345" })
+2026-12-20T13:49:08.630495Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | 'in queue': link,	max-length: 10000
+2026-12-20T13:49:08.630499Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | send-to: LinkName { name: "/App/MultiQueue.in-queue", service: "/App/MultiQueue", link: "in-queue" }
+2026-12-20T13:49:08.630514Z DEBUG cma_server::services::server::tcp_server_conf: TcpServerConf(TcpServer).new | cache: Some("/App/MainCache")
+2026-12-20T13:49:08.630523Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/TcpServer' ...
+2026-12-20T13:49:08.630528Z DEBUG sal_sync::services::services: /App/Services.insert | Inserting Service '/App/TcpServer' - Ok
+2026-12-20T13:49:08.630530Z  INFO cma_server::services::app::app: /App.run |         Configuring service: TcpServer() - ok
+
+2026-12-20T13:49:08.630532Z  INFO cma_server::services::app::app: /App.run |         Configuring service: FrdmService()...
+
+thread 'main' (616728) panicked at src/services/frdm_service/rope_defect/rope_defect_conf.rs:94:72:
+/App/FrdmService/RopeDefectConf.new | 'segment-threshold' - not found or wrong configuration: ConfTree.get_distance | Key segment-threshold - not found in: Mapping {
+    "tables": Mapping {
+        "defect": String("public.frdm_defect"),
+        "defect-image": String("public.frdm_defect_image"),
+    },
+    "segment": String("120 mm"),
+    "defect-detection": Mapping {
+        "normalize": Mapping {
+            "rotate": String("90deg"),
+            "cropping": Mapping {
+                "x": Number(175),
+                "y": Number(510),
+                "width": Number(1125),
+                "height": Number(990),
+            },
+            "gamma": Mapping {
+                "factor": Number(60.0),
+            },
+        },
+        "fast-scan": Mapping {
+            "fast-contours": Mapping {
+                "otsu-tune": Number(0.4),
+            },
+            "temporal-filter": Mapping {
+                "gaussian": Mapping {
+                    "kernel": Sequence [
+                        Number(11),
+                        Number(11),
+                    ],
+                    "sigma": Sequence [
+                        Number(0.0),
+                        Number(0.0),
+                    ],
+                },
+                "open-kernel": Sequence [
+                    Number(3),
+                    Number(3),
+                ],
+                "erode-kernel": Sequence [
+                    Number(3),
+                    Number(3),
+                ],
+                "threshold": Number(12.0),
+            },
+            "fast-edges": Mapping {
+                "otsu-tune": Number(1.0),
+                "smooth": Number(36),
+            },
+            "union": Mapping {
+                "add-weighted": Mapping {
+                    "weight1": Number(1.0),
+                    "weight2": Number(1.0),
+                },
+            },
+            "rope-dimensions": Mapping {
+                "rope-width": Number(240),
+                "width-tolerance": Number(50.0),
+                "square-tolerance": Number(100.0),
+            },
+            "distortion-threshold": Number(2.5),
+        },
+        "fine-scan": Mapping {
+            "fine-contours": Mapping {
+                "otsu-tune": Number(0.95),
+                "merge-distance": Number(36.0),
+            },
+            "temporal-filter": Mapping {
+                "gaussian": Mapping {
+                    "kernel": Sequence [
+                        Number(11),
+                        Number(11),
+                    ],
+                    "sigma": Sequence [
+                        Number(0.0),
+                        Number(0.0),
+                    ],
+                },
+                "open-kernel": Sequence [
+                    Number(3),
+                    Number(3),
+                ],
+                "erode-kernel": Sequence [
+                    Number(3),
+                    Number(3),
+                ],
+                "threshold": Number(12.0),
+            },
+            "fine-edges": Mapping {
+                "otsu-tune": Number(0.8),
+                "smooth": Number(16),
+            },
+            "union": Mapping {
+                "add-weighted": Mapping {
+                    "weight1": Number(0.7),
+                    "weight2": Number(0.7),
+                },
+            },
+            "rope-dimensions": Mapping {
+                "rope-width": Number(240),
+                "width-tolerance": Number(30.0),
+                "square-tolerance": Number(100.0),
+            },
+            "distortion-threshold": Number(2.5),
+            "defect-threshold": Number(2.5),
+        },
+    },
+    "camera Camera1": Mapping {
+        "fps": String("Max"),
+        "resolution": Mapping {
+            "width": Number(1200),
+            "height": Number(800),
+        },
+        "index": Number(0),
+        "pixel-format": String("QOI_BayerRG8"),
+        "exposure": Mapping {
+            "auto": String("Off"),
+            "time": Number(110),
+        },
+        "auto-packet-size": Bool(true),
+        "channel-packet-size": String("Max"),
+        "resend-packet": Bool(true),
+    },
+}
+stack backtrace:
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
