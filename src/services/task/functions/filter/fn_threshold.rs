@@ -125,17 +125,6 @@ impl FnOut for FnThreshold {
             }
             None => self.filter.rate_per_sec(),
         };
-        // if flow.is_old() {
-        //     let value = match self.filter.last() {
-        //         Some(val) => val,
-        //         None => match input.typ() {
-        //             PointType::Bool | PointType::Int | PointType::Real | PointType::Double => input.to_double().as_double().value,
-        //             _ => return Err(concat_string!(self.id, ".out | Invalid input type '", input.typ().to_string(), "'")),
-        //         },
-        //     };
-        //     let value = Self::point(&self.id, &input, value)?;
-        //     return flow.wrap_old(value);
-        // }
         let value = match input.typ() {
             PointType::Bool | PointType::Int | PointType::Real | PointType::Double => input.to_double().as_double().value,
             _ => return Err(concat_string!(self.id, ".out | Invalid input type '", input.typ().to_string(), "'")),
@@ -145,6 +134,8 @@ impl FnOut for FnThreshold {
             Some(new_val) => {
                 let point = Self::point(&self.id, &input, new_val)?;
                 log::trace!("{}.out | Threshold new value: {:?}", self.id, point);
+                // Срабатывание в Old-такте (накопление интеграла или смена порога) — принудительно New,
+                // чтобы событие не потерялось у потребителей (FnExport, FnSql и др.)
                 flow.wrap_new(point)
             },
             None => {
