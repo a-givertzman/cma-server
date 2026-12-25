@@ -151,7 +151,7 @@ service Task RecorderTask:
     let craneLoadFiltered_:
         input fn Threshold:
             threshold: craneLoadThreshold
-            factor: const real 1.0
+            # factor: const real 1.0
             input: point real '/AppTest/Load' status ok
     let craneLoadFiltered:
         input fn Filter:
@@ -175,7 +175,7 @@ service Task RecorderTask:
     let winch1LoadFiltered_:
         input fn Threshold:
             threshold: winch1LoadThreshold
-            factor: const real 1.0
+            # factor: const real 1.0
             input: point real '/AppTest/Winch1.Load' status ok
     #
     # Winch1 load leve data compressed
@@ -201,7 +201,7 @@ service Task RecorderTask:
     let winch2LoadFiltered_:
         input fn Threshold:
             threshold: winch2LoadThreshold
-            factor: const real 1.0
+            # factor: const real 1.0
             input: point real '/AppTest/Winch2.Load' status ok
     #
     # Winch2 load leve data compressed
@@ -227,7 +227,7 @@ service Task RecorderTask:
     let winch3LoadFiltered_:
         input fn Threshold:
             threshold: winch3LoadThreshold
-            factor: const real 1.0
+            # factor: const real 1.0
             input: point real '/AppTest/Winch3.Load' status ok
     #
     # Winch3 load leve data compressed
