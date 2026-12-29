@@ -8,12 +8,12 @@ build = "build.rs"
 [features]
 #
 # Used for `Plot` service and `fnPlot` function only
-plot = ["dep:winit"]
-ui = ["dep:winit", "dep:egui", "dep:egui_plot", "dep:eframe"]
+ui = ["dep:egui"]
+plot = ["ui", "dep:egui_plot", "dep:egui_extras", "dep:eframe", "dep:winit", "dep:hsl"]
 
 [dependencies]
 log = "^0.4"
-env_logger = "^0.11"
+# env_logger = "^0.11"
 
 #
 # date & time
@@ -46,7 +46,7 @@ postcard = { version = "^1.1", features = ["alloc", "use-std"]}
 
 #
 # SQL
-sqlparser = "^0.63"
+sqlparser = "^0.64.0"
 
 #
 # Regex
@@ -54,29 +54,26 @@ regex = "^1.12"
 
 #
 # IO
-csv = "^1.4"
 spreadsheet-ods = "^1.0"
-tempfile = "^3.27"
+signal-hook = "^0.4"
 
 #
 # Math
 rand = "^0.10"
-rustfft = "^6.4"
 
 #
 # Tread safe
-parking_lot = "^0.12"
+parking_lot = "^0.13"
 once_cell = "^1.21"
 lazy_static = "^1.5"
-kanal = { version = "^0.1" }
 dashmap = "^6.1"
 coco = "^0.3"
-arc-swap = "^1.8"
+# arc-swap = "^1.8"
 scc = "^3.7"
 
 #
 # Collections
-linked-hash-map = "^0.5"
+# linked-hash-map = "^0.5"
 indexmap = "^2.14"
 # hashers = "^1.0"
 rustc-hash = "^2.1"
@@ -87,51 +84,58 @@ rustc-hash = "^2.1"
 # snap7 = "~0.0"
 snap7-sys = "~0.1"
 libc = "^0.2"
-libloading = "^0.9"
+# libloading = "^0.9"
 
 #
-# fast string concatinations
+# For strings
 concat-string = "^1.0"
-
-signal-hook = "^0.4"
-
-strum = "^0.28"
-strum_macros = "^0.28"
+# strum = "^0.28"
+# strum_macros = "^0.28"
 
 #
 # CLI
 clap = { version = "^4.5", features = ["derive"] }
 
 #
-# UI
-egui = { version = "^0.33", optional = true }
-egui_plot = { version = "^0.34", optional = true }
-egui_extras = { version = "^0.33", optional = true }
-eframe = { version = "^0.33", optional = true }
-hsl = "~0.1"
-winit = { version = "^0.30", optional = true }
-#winit = { version = "~0.30" }
-
-uid = "^0.1"
-
-derivative = "^2.2"
-
-#
 # For strings & types
 function_name = "^0.3"
 pretty-type-name = "^1.0"
 
+# uid = "^0.1"
+
+# derivative = "^2.2"
+
+#
+# UI
+egui = { version = "^0.38", optional = true }
+egui_plot = { version = "^0.39", optional = true }
+egui_extras = { version = "^0.38", optional = true }
+eframe = { version = "^0.38", optional = true }
+winit = { version = "^0.30", optional = true }
+hsl = { version = "^0.1", optional = true }
+
+
+[dev-dependencies]
+csv = "^1.4"
+tempfile = "^3.27"
+rustfft = "^6.4"
+kanal = { version = "0.2.0-beta2" }
+
 # plotters
-plotters = { version = "^0.3", features = ["ab_glyph", "fontconfig-dlopen"] }
+plotters = { version = "^0.3", features = [
+#   "ab_glyph",
+    "fontconfig-dlopen"
+] }
 
 [build-dependencies]
-cc = "~1.2"
+cc = "1.16"
 
 [profile.release]
 opt-level = 3          # Максимальная оптимизация скорости (по умолчанию 3)
 lto = true             # Включает Link-Time Optimization (оптимизация между крэйтами)
 codegen-units = 1      # Уменьшает параллельные блоки компиляции ради лучшей оптимизации
 panic = "abort"        # Убирает раскрутку стека при панике (уменьшает бинарник и ускоряет код)
+strip = "symbols"      # Удаляет всю отладочную информацию
 
 [profile.fast-test]
 inherits = "release"
