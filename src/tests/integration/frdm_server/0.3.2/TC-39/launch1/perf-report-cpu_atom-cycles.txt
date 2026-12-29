@@ -1,0 +1,47 @@
+Samples: 10K of event 'cpu_atom/cycles/', Event count (approx.): 272707519349
+  Children      Self  Command     Shared Object               Symbol
++   77.39%     5.25%  cma-server  libc.so.6                   [.] __sched_yield                                                                                           ◆
++   41.01%     1.39%  cma-server  [kernel.kallsyms]           [k] entry_SYSCALL_64_after_hwframe                                                                          ▒
++   39.47%     0.80%  cma-server  [kernel.kallsyms]           [k] do_syscall_64                                                                                           ▒
++   35.43%     0.10%  cma-server  [kernel.kallsyms]           [k] __x64_sys_sched_yield                                                                                   ▒
++   31.56%     0.63%  cma-server  [kernel.kallsyms]           [k] schedule                                                                                                ▒
++   30.90%     4.34%  cma-server  [kernel.kallsyms]           [k] __schedule                                                                                              ▒
++   26.13%    26.12%  cma-server  [kernel.kallsyms]           [k] entry_SYSRETQ_unsafe_stack                                                                              ▒
++   18.25%     3.10%  cma-server  [kernel.kallsyms]           [k] pick_next_task_fair                                                                                     ▒
++   13.05%     0.00%  cma-server  [unknown]                   [.] 0x0ff390c1ebe87a03                                                                                      ▒
++   13.05%     0.00%  cma-server  libarenad.so.0.1.95         [.] virtual thunk to Arena::CompressedImage::GetSizeFilled()                                                ▒
++   13.05%     0.00%  cma-server  [unknown]                   [.] 0x00007f3398ea7910                                                                                      ▒
++   13.05%     0.00%  cma-server  libarenac.so.0.1.95         [.] acImageFactoryDecompressImage                                                                           ▒
++   13.03%     0.00%  cma-server  libarenad.so.0.1.95         [.] Arena::ImageFactory::DecompressImage                                                                    ▒
++   13.02%     0.00%  cma-server  libarenad.so.0.1.95         [.] (anonymous namespace)::QOIDecompressImage                                                               ▒
++   12.57%    12.51%  cma-server  libarenad.so.0.1.95         [.] qoi_grey_decode                                                                                         ▒
++   12.54%     0.00%  cma-server  libarenad.so.0.1.95         [.] qoi_decode                                                                                              ▒
++   11.59%     4.31%  cma-server  [kernel.kallsyms]           [k] update_curr                                                                                             ▒
++    9.44%     0.00%  cma-server  [unknown]                   [k] 0x0000000000000001                                                                                      ▒
++    7.88%     4.08%  cma-server  [kernel.kallsyms]           [k] entry_SYSCALL_64                                                                                        ▒
++    6.06%     0.48%  cma-server  libc.so.6                   [.] clock_gettime                                                                                           ▒
++    5.94%     0.63%  cma-server  cma-server                  [.] <kanal::signal::Signal<sal_sync::services::entity::point::point::Point>>::wait_timeout                  ▒
++    5.33%     1.10%  cma-server  [kernel.kallsyms]           [k] update_rq_clock                                                                                         ▒
++    4.82%     4.70%  cma-server  [kernel.kallsyms]           [k] __calc_delta                                                                                            ▒
++    4.26%     0.20%  cma-server  [kernel.kallsyms]           [k] sched_clock_cpu                                                                                         ▒
++    4.03%     4.01%  cma-server  [kernel.kallsyms]           [k] native_sched_clock                                                                                      ▒
++    3.94%     1.01%  cma-server  [kernel.kallsyms]           [k] do_sched_yield                                                                                          ▒
++    3.53%     0.00%  cma-server  [vdso]                      [.] 0x00007ffce2f836b8                                                                                      ▒
++    3.52%     3.52%  cma-server  [vdso]                      [.] 0x00000000000006b5                                                                                      ▒
++    3.40%     3.35%  cma-server  [kernel.kallsyms]           [k] _raw_spin_lock                                                                                          ▒
++    2.50%     2.43%  cma-server  [kernel.kallsyms]           [k] pick_next_entity                                                                                        ▒
++    2.34%     0.36%  cma-server  [kernel.kallsyms]           [k] syscall_exit_to_user_mode                                                                               ▒
++    1.77%     1.68%  cma-server  [kernel.kallsyms]           [k] update_min_vruntime                                                                                     ▒
++    1.75%     0.00%  cma-server  [unknown]                   [.] 0000000000000000                                                                                        ▒
++    1.64%     1.36%  cma-server  [kernel.kallsyms]           [k] exit_to_user_mode_prepare                                                                               ▒
++    1.16%     1.15%  cma-server  [kernel.kallsyms]           [k] rcu_note_context_switch                                                                                 ▒
++    0.85%     0.09%  cma-server  cma-server                  [.] <cma_server::services::frdm_service::rope_defect::rope_defect::RopeDefect as sal_sync::services::service▒
++    0.70%     0.63%  cma-server  [kernel.kallsyms]           [k] _raw_spin_unlock                                                                                        ▒
++    0.67%     0.66%  cma-server  [kernel.kallsyms]           [k] yield_task_fair                                                                                         ▒
+     0.66%     0.66%  cma-server  libc.so.6                   [.] 0x0000000000152d8a                                                                                      ▒
++    0.65%     0.13%  cma-server  cma-server                  [.] <sal_sync::services::service::service_cycle::service_cycle::ServiceCycle>::wait                         ▒
++    0.64%     0.00%  cma-server  libc.so.6                   [.] 0x00007f3495970d8c                                                                                      ▒
+     0.58%     0.58%  cma-server  [kernel.kallsyms]           [k] syscall_return_via_sysret                                                                               ▒
+     0.57%     0.50%  cma-server  cma-server                  [.] <std::sys::pal::unix::time::Timespec>::now                                                              ▒
+     0.56%     0.18%  cma-server  [kernel.kallsyms]           [k] __cgroup_account_cputime                                                                                ▒
+     0.55%     0.53%  cma-server  [kernel.kallsyms]           [k] entry_SYSCALL_64_safe_stack
