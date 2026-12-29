@@ -1,4 +1,5 @@
 use std::{fmt::Write, sync::Arc, time::Duration};
+use chrono::Utc;
 use function_name::named;
 use sal_core::{dbg::Dbg, error::Error};
 use sal_sync::{kernel::state::ExitNotify, services::{EventValueAccess, Service, ServiceWaiting, entity::{Name, Object}}, sync::Handles, thread_pool::Scheduler};
@@ -196,7 +197,8 @@ where
                     Ok(_) => {
                         // Запускаем расчеты
                         for ((_conf, sensor), channel_samples) in sensors.iter().zip(&mut samples) {
-                            if let Err(err) = sensor.eval(channel_samples) {
+                            let frame = vibro_core::Frame::raw(Utc::now(), _conf.dsp.adc.dc_offset, &channel_samples);
+                            if let Err(err) = sensor.eval(&frame) {
                                 log::warn!("{dbg}.run | {:?}", err);
                             }
                         }
