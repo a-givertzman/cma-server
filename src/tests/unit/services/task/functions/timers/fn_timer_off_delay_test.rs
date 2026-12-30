@@ -1,7 +1,6 @@
+#[cfg(test)]
 use sal_core::dbg::Dbg;
 use sal_sync::services::conf::{ConfDuration, ConfDurationUnit};
-#[cfg(test)]
-
 use sal_sync::services::{entity::ToPoint, task::functions::{FnConfOptions, FnConfPointType, FnConfig}};
 use std::{sync::Once, time::Duration, rc::Rc, cell::RefCell};
 use debugging::session::{DebugSession, LogLevel};

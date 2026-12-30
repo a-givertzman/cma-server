@@ -16,7 +16,7 @@ DB_PASSWORD="00d0-25e4-*&s2-ccds"
 
 RETAIN="assets/retain/App/RecorderTask/retain.dat"
 
-CMA_RECORDER_CFG="src/tests/unit/services/task/cma_recorder/cma-recorder.yaml"
+CMA_RECORDER_CFG="src/tests/integration/cma_recorder/0.3.2/cma-recorder.yaml"
 PROFILE="fast-test"
 BASIC_METRIC_PATH="src/tests/integration/cma_recorder/0.3.2"
 GRADIENTS_PATH="src/tests/integration/cma_recorder/0.3.2/gradients"

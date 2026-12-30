@@ -831,37 +831,35 @@ fn calc_crane_cycle_avg_load() {
         (01, 0,    "/App/ied13/db905_visual_data_fast/Winch2.LoadR0", Value::Real(100.0), None),
         (01, 0,    "/App/ied13/db905_visual_data_fast/Winch3.LoadR0", Value::Real(100.0), None),
 
-        // Явный пуш 4.0 (до цикла). Порог не пройден. Count=4, Sum=4.0 -> Avg=1.0
-        (02, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(4.0),   Some(1.0)),
+        // 4.0 < 5.0. Порог не пройден. Среднее = 0.0: значение 4.0 ещё не «прожило» ни одного интервала
+        (02, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(4.0),   Some(0.0)),
 
-        // Пуш 16.0 (> 5.0). TimerOnDelay(5000ms) стартует. Count=5, Sum=20.0 -> Avg=4.0
-        (03, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(16.0),  Some(4.0)),
+        // 16.0 > 5.0. TimerOnDelay стартует. dt между тактами ~0 → среднее зависит от jitter
+        (03, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(16.0),  None),
 
-        // Прошло 2.5 сек. Таймер еще идет. Count=6, Sum=36.0 -> Avg=6.0
-        (04, 2500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(16.0),  Some(6.0)),
+        // 2.5 сек при 16.0 → среднее ≈ 16.0
+        (04, 2500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(16.0),  Some(16.0)),
 
-        // Прошло еще 3.0 сек (всего 5.5). TimerOnDelay пробивается -> СТАРТ ЦИКЛА.
-        // FnAverage получает reset (opCycleIsStarted = true), сбрасывает сумму и счетчик в 0,
-        // а затем сразу добавляет текущее значение (16.0). Count=1, Sum=16.0 -> Avg=16.0
+        // Ещё 3.0 сек (всего 5.5). TimerOnDelay пробивается → reset → среднее = value = 16.0
         (05, 3000, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(16.0),  Some(16.0)),
 
-        // В цикле. Нагрузка 20.0. Count=2, Sum=36.0 -> Avg=18.0
-        (06, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(20.0),  Some(18.0)),
+        // 0.1 сек при 16.0 → среднее 16.0
+        (06, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(20.0),  Some(16.0)),
 
-        // В цикле. Нагрузка 24.0. Count=3, Sum=60.0 -> Avg=20.0
-        (07, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(24.0),  Some(20.0)),
+        // 0.1 сек при 20.0: (16*0.1 + 20*0.1) / 0.2 = 18.0
+        (07, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(24.0),  Some(18.0)),
 
-        // Сброс нагрузки до 0.0. TimerOffDelay(5000ms) стартует. Цикл еще активен. Count=4, Sum=60.0 -> Avg=15.0
-        (08, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(15.0)),
+        // 0.0: мгновенный такт → среднее ≈ 18.0
+        (08, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(18.0)),
 
-        // Прошло 2.5 сек. TimerOffDelay еще идет. Count=5, Sum=60.0 -> Avg=12.0
-        (09, 2500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(12.0)),
+        // 2.5 сек при 0.0: 3.6 / 2.7 ≈ 1.33
+        (09, 2500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(1.33)),
 
-        // Прошло еще 3.0 сек. TimerOffDelay пробивается -> КОНЕЦ ЦИКЛА. Count=6, Sum=60.0 -> Avg=10.0
-        (10, 3000, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(10.0)),
+        // Ещё 3.0 сек (TimerOffDelay пробивается → конец цикла): 3.6 / 5.7 ≈ 0.63
+        (10, 3000, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(0.63)),
 
-        // Вне цикла. Нагрузка 10.0 (Таймер ON стартует снова). Сброса нет, т.к. цикл не начался. Count=7, Sum=70.0 -> Avg=10.0
-        (11, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(10.0),  Some(10.0)),
+        // 0.1 сек при 0.0: 3.6 / 5.8 ≈ 0.62
+        (11, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(10.0),  Some(0.62)),
     ];
     let flow = FlowContext::new();
     for (step, delay_ms, name, val, target_avg) in test_data.iter().cloned() {
@@ -885,7 +883,7 @@ fn calc_crane_cycle_avg_load() {
             (Ok(Some(res)), Some(target)) => {
                 log::debug!("{dbg} | Step {step} | craneCycleAverageLoad: {:?}", res.value());
                 let actual = res.value().as_real();
-                assert!((actual - target).abs() < f32::EPSILON, "{dbg} | Step {step} | craneCycleAverageLoad \n result: {actual} \n target: {target}");
+                assert!((actual - target).abs() < 0.03, "{dbg} | Step {step} | craneCycleAverageLoad \n result: {actual} \n target: {target}");
             }
             (Ok(None), None) | (Err(_), None) | (Ok(Some(_)), None) => {
                 // Если target = None, мы пропускаем строгую проверку (используется для шагов инициализации)
@@ -916,40 +914,39 @@ fn calc_winch_cycle_avg_load() {
         (02, 0, "/App/ied13/db905_visual_data_fast/Winch2.LoadR0", Value::Real(100.0), None, None, None),
         (03, 0, "/App/ied13/db905_visual_data_fast/Winch3.LoadR0", Value::Real(100.0), None, None, None),
 
-        // 4. Подаем шум на Лебедку 1 (4.0 < 5.0). Такт 4. W1_sum = 4.0. Avg = 4/4 = 1.0. Цикл не стартует.
-        (04, 0, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(4.0), Some(1.0), Some(0.0), Some(0.0)),
+        // 4. W1 = 4.0 (< 5.0). Порог не пройден, средние = 0.0
+        (04, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(4.0),  Some(0.0), Some(0.0), Some(0.0)),
 
-        // 5. Нагружаем Лебедку 1 (16.0 > 5.0). Такт 5. W1_sum = 4+16=20. Avg = 20/5 = 4.0. Таймер включения пошел.
-        (05, 0, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(16.0), Some(4.0), Some(0.0), Some(0.0)),
+        // 5. W1 = 16.0 (> 5.0). Таймер пошёл. dt ~0 → W1 зависит от jitter
+        (05, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(16.0), None,      Some(0.0), Some(0.0)),
 
-        // 6. Нагружаем Лебедку 2 (20.0 > 5.0). Такт 6. W1_avg = 36/6 = 6.0. W2_avg = 20/6 = 3.333 (None)
-        (06, 0, "/App/ied14/db906_visual_data/Winch2.Load", Value::Real(20.0), Some(6.0), None, None),
+        // 6. W2 = 20.0 (> 5.0). Таймер W2 пошёл. dt ~0 → W1 зависит от jitter
+        (06, 0,    "/App/ied14/db906_visual_data/Winch2.Load", Value::Real(20.0), None,      Some(0.0), Some(0.0)),
 
-        // 7. Ждем 2.5 сек (Таймеры идут). Такт 7.
-        (07, 2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(16.0), None, None, None),
+        // 7. 2.5 сек при W1=16.0, W2=20.0 → средние ≈ 16.0 / 20.0
+        (07, 2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(16.0), Some(16.0), Some(20.0), Some(0.0)),
 
-        // 8. Ждем 3.0 сек. Таймер W1 (5000ms) пробивается -> СТАРТ ЦИКЛА (opCycleIsStarted = true).
-        // Все интеграторы получают reset, обнуляют память и захватывают текущие значения как первую точку. Такт 1.
+        // 8. Ещё 3.0 сек (всего 5.5). Таймер W1 пробивается → reset → средние = value: 16.0 / 20.0 / 0.0
         (08, 3000, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(16.0), Some(16.0), Some(20.0), Some(0.0)),
 
-        // 9. Рабочий цикл. Такт 2. W1=20.0. W1_sum = 16+20 = 36. Avg = 18.0. W2=20. W2_sum = 20+20 = 40. Avg = 20.0.
-        (09, 100, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(20.0), Some(18.0), Some(20.0), Some(0.0)),
+        // 9. 0.1 сек при W1=16.0 → 16.0
+        (09, 100,  "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(20.0), Some(16.0), Some(20.0), Some(0.0)),
 
-        // 10. Рабочий цикл. Такт 3. W3=30.0. W3_sum = 0+0+30 = 30. Avg = 10.0. W2_sum = 40+20=60. Avg = 20.0.
-        (10, 100, "/App/ied14/db906_visual_data/Winch3.Load", Value::Real(30.0), None, Some(20.0), Some(10.0)),
+        // 10. 0.1 сек при W1=20.0: (16*0.1 + 20*0.1) / 0.2 = 18.0; W3 = 30.0, dt ~0 → 0.0
+        (10, 100,  "/App/ied14/db906_visual_data/Winch3.Load", Value::Real(30.0), Some(18.0), Some(20.0), Some(0.0)),
 
-        // 11. Сброс W1 в 0.0. Такт 4. W1_sum = 56+0 = 56. Avg = 14.0. Стартует таймер отключения W1.
-        (11, 0, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0), Some(14.0), Some(20.0), Some(15.0)),
+        // 11. W1 = 0.0 (мгновенно). Стартует TimerOffDelay W1. Средние ≈ 18.0 / 20.0; W3 — jitter
+        (11, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  Some(18.0), Some(20.0), None),
 
-        // 12. Сброс W2 в 0.0. Такт 5. W2_sum = 80+0 = 80. Avg = 16.0. Стартует таймер отключения W2.
-        (12, 0, "/App/ied14/db906_visual_data/Winch2.Load", Value::Real(0.0), None, Some(16.0), Some(18.0)),
+        // 12. W2 = 0.0 (мгновенно). Стартует TimerOffDelay W2. Средние ≈ 18.0 / 20.0; W3 — jitter
+        (12, 0,    "/App/ied14/db906_visual_data/Winch2.Load", Value::Real(0.0),  Some(18.0), Some(20.0), None),
 
-        // 13. Сброс W3 в 0.0. Такт 6. W3_sum = 90+0 = 90. Avg = 15.0. Стартует таймер отключения W3.
-        (13, 0, "/App/ied14/db906_visual_data/Winch3.Load", Value::Real(0.0), None, None, Some(15.0)),
+        // 13. W3 = 0.0 (мгновенно). Стартует TimerOffDelay W3. Средние ≈ 18.0 / 20.0; W3 — jitter
+        (13, 0,    "/App/ied14/db906_visual_data/Winch3.Load", Value::Real(0.0),  Some(18.0), Some(20.0), None),
 
-        // 14. Ждем 5.5 сек. Все таймеры отключаются -> КОНЕЦ ЦИКЛА. Такт 7.
-        // За этот проход W1 добавляет еще один 0. W1_sum = 56. Avg = 56/7 = 8.0.
-        (14, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0), Some(8.0), None, None),
+        // 14. Ещё 5.5 сек → TimerOffDelay пробивается → конец цикла.
+        // W1: 3.6 / 5.7 ≈ 0.63; W2: 4.0 / 5.7 ≈ 0.70; W3 ≈ 0.0
+        (14, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  Some(0.63), Some(0.70), Some(0.0)),
     ];
     let flow = FlowContext::new();
     for (step, delay_ms, name, val, tgt_w1, tgt_w2, tgt_w3) in test_data.iter().cloned() {
@@ -980,7 +977,7 @@ fn calc_winch_cycle_avg_load() {
                 (Ok(Some(r)), Some(t)) => {
                     let actual = r.as_real().value;
                     log::debug!("{dbg} | Step {step} | {label}: {actual}");
-                    assert!((actual - *t).abs() < 0.001, "{dbg} | Step {step} | {label} \n result: {actual} \n target: {t}");
+                    assert!((actual - *t).abs() < 0.03, "{dbg} | Step {step} | {label} \n result: {actual} \n target: {t}");
                 }
                 (Ok(None), None) | (Err(_), None) | (Ok(Some(_)), None) => {
                     // Игнорируем проверку, если цель не задана
@@ -1248,43 +1245,30 @@ fn eval_load_ranges_matrix() {
     let conf = TaskConf::read(&self_name, "src/tests/unit/services/task/cma_recorder/cma-recorder.yaml").unwrap();
     let services = Arc::new(Services::new(dbg, ServicesConf::new(dbg, ConfTree::empty()), None).unwrap());
     task_nodes.build_nodes(&Name::from(dbg), &conf, services).unwrap();
-    // Кортеж: (Шаг, Задержка_мс, Имя_сигнала, Значение, Ожидаемый_0_05_0_15, Ожидаемый_0_25_0_35)
-    let test_data: &[(i32, u64, &str, Value, Option<bool>, Option<bool>)] = &[
-        // 1. Инициализация номиналов. Порог активности = 5.0
-        (1,  0,    "/App/ied13/db905_visual_data_fast/Winch1.LoadR0", Value::Real(100.0), None, None),
-        (2,  0,    "/App/ied13/db905_visual_data_fast/Winch2.LoadR0", Value::Real(100.0), None, None),
-        (3,  0,    "/App/ied13/db905_visual_data_fast/Winch3.LoadR0", Value::Real(100.0), None, None),
-        // --- ЦИКЛ 1: Целевая средняя нагрузка 12.0 (Относительная 0.12) -> Диапазон 0.05..0.15 ---
-        // Шаг 4: Нагрузка 30.0. Порог пройден.
-        (4,  0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(30.0),  Some(false), Some(false)),
-        // Шаг 5: TimerOnDelay пробивается -> СТАРТ ЦИКЛА. Сброс среднего. Count=1, Sum=30, Avg=30.0
-        (5,  5500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(30.0),  Some(false), Some(false)),
-        // Шаг 6: Середина цикла. Count=2, Sum=60, Avg=30.0
-        (6,  100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(30.0),  Some(false), Some(false)),
-        // Шаг 7: Упали ниже порога (старт TimerOffDelay). Count=3, Sum=60, Avg=20.0
-        (7,  0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(false), Some(false)),
-        // Шаг 8: Ждем таймер. Count=4, Sum=60, Avg=15.0
-        (8,  2500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(false), Some(false)),
-        // Шаг 9: TimerOffDelay пробивается -> КОНЕЦ ЦИКЛА! Count=5, Sum=60, Avg=12.0 (0.12). Флаг 0_05_0_15 зажигается на 1 такт!
-        (9,  3000, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(true),  Some(false)),
-        // Шаг 10: Следующий такт покоя. Флаг снова гаснет.
-        (10, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(false), Some(false)),
-        // --- ЦИКЛ 2: Целевая средняя нагрузка 30.0 (Относительная 0.30) -> Диапазон 0.25..0.35 ---
-        // Шаг 11: Нагрузка 75.0. Порог пройден.
-        (11, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(75.0),  Some(false), Some(false)),
-        // Шаг 12: TimerOnDelay пробивается -> СТАРТ ЦИКЛА. Сброс среднего. Count=1, Sum=75, Avg=75.0
-        (12, 5500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(75.0),  Some(false), Some(false)),
-        // Шаг 13: Середина цикла. Count=2, Sum=150, Avg=75.0
-        (13, 100,  "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(75.0),  Some(false), Some(false)),
-        // Шаг 14: Упали ниже порога (старт TimerOffDelay). Count=3, Sum=150, Avg=50.0
-        (14, 0,    "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(false), Some(false)),
-        // Шаг 15: Ждем таймер. Count=4, Sum=150, Avg=37.5
-        (15, 2500, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(false), Some(false)),
-        // Шаг 16: TimerOffDelay пробивается -> КОНЕЦ ЦИКЛА! Count=5, Sum=150, Avg=30.0 (0.30). Флаг 0_25_0_35 зажигается на 1 такт!
-        (16, 3000, "/App/ied14/db906_visual_data/Winch1.Load",        Value::Real(0.0),   Some(false), Some(true)),
+    // Кортеж: (Шаг, Задержка_мс, Имя_сигнала, Значение, Ожидаемый)
+    let test_data: &[(i32, u64, &str, Value, Option<&str>)] = &[
+        // 1-3. Инициализация номиналов. Порог активности = 5.0
+        (1,  0,    "/App/ied13/db905_visual_data_fast/Winch1.LoadR0", Value::Real(100.0), None),
+        (2,  0,    "/App/ied13/db905_visual_data_fast/Winch2.LoadR0", Value::Real(100.0), None),
+        (3,  0,    "/App/ied13/db905_visual_data_fast/Winch3.LoadR0", Value::Real(100.0), None),
+
+        // --- ЦИКЛ 1: среднее 10.0 (0.10) -> '0_05-0_15' ---
+        (4,  0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(30.0),  None),   // нагрузка, TimerOnDelay стартует
+        (5,  5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(30.0),  None),   // старт цикла (reset) → 0.30
+        (6,  2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),   // снята, стартует TimerOffDelay
+        (7,  5000, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   Some("0_05-0_15")),  // 30*2.5/7.5 = 10.0
+        (8,  100,  "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),   // opCycleIsDone = false
+
+        // --- ЦИКЛ 2: среднее 30.0 (0.30) -> '0_25-0_35' ---
+        (9,  0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(90.0),  None),
+        (10, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(90.0),  None),
+        (11, 2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),
+        (12, 5000, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   Some("0_25-0_35")),  // 90*2.5/7.5 = 30.0
+        (13, 100,  "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),
     ];
+
     let flow = FlowContext::new();
-    for (step, delay_ms, name, val, target_05_15, target_25_35) in test_data.iter().cloned() {
+    for (step, delay_ms, name, val, target) in test_data.iter().cloned() {
         if delay_ms > 0 {
             std::thread::sleep(std::time::Duration::from_millis(delay_ms));
         }
@@ -1299,25 +1283,16 @@ fn eval_load_ranges_matrix() {
         };
         log::debug!("{dbg} | Step {step} | point '{}': {:?}", point.name(), point.value());
         task_nodes.eval(point);
-        let node_05_15 = task_nodes.get_var("craneLoadInRange_0_05_0_15").expect("Variable 'craneLoadInRange_0_05_0_15' not found");
-        let node_25_35 = task_nodes.get_var("craneLoadInRange_0_25_0_35").expect("Variable 'craneLoadInRange_0_25_0_35' not found");
-        let res_05_15 = flow.ignore(node_05_15.borrow_mut().out());
-        let res_25_35 = flow.ignore(node_25_35.borrow_mut().out());
-        match (&res_05_15, &target_05_15) {
+        let node_load_range = task_nodes.get_var("cycleLoadRange").expect("Variable 'cycleLoadRange' not found");
+        let res_load_range = flow.ignore(node_load_range.borrow_mut().out());
+        log::debug!("{dbg} | Step {step} | \n result: {:?} \n target: {:?}", res_load_range, target);
+        match (&res_load_range, target) {
             (Ok(Some(res)), Some(target)) => {
-                let actual = res.to_bool().as_bool().value.0;
-                assert_eq!(actual, *target, "{dbg} | Step {step} | 0.05..0.15 mismatch \n result: {actual} \n target: {target}");
+                let actual = res.to_string().as_string().value;
+                assert_eq!(actual, *target, "{dbg} | Step {step} | mismatch \n result: {actual} \n target: {target}");
             }
             (Ok(None), None) | (Err(_), None) | (Ok(Some(_)), None) => {}
-            _ => panic!("{dbg} | Step {step} | 0.05..0.15 \n result: {:?} \n target: {:?}", res_05_15, target_05_15),
-        }
-        match (&res_25_35, &target_25_35) {
-            (Ok(Some(res)), Some(target)) => {
-                let actual = res.to_bool().as_bool().value.0;
-                assert_eq!(actual, *target, "{dbg} | Step {step} | 0.25..0.35 mismatch \n result: {actual} \n target: {target}");
-            }
-            (Ok(None), None) | (Err(_), None) | (Ok(Some(_)), None) => {}
-            _ => panic!("{dbg} | Step {step} | 0.25..0.35 \n result: {:?} \n target: {:?}", res_25_35, target_25_35),
+            _ => panic!("{dbg} | Step {step} | \n result: {:?} \n target: {:?}", res_load_range, target),
         }
     }
 }
@@ -1352,11 +1327,11 @@ fn eval_cycle_load_range_str() {
         // В этот момент сбрасывается среднее (Count=1, Sum=30.0 -> Avg=30.0)
         (05, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(30.0), None),
         // Груз снят, нагрузка падает до 0.0 (Count=2, Sum=30.0 -> Avg=15.0). Запускается TimerOffDelay.
-        (06, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  None),
+        (06, 2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  None),
         // Ждем > 5 сек, TimerOffDelay пробивается -> opCycleIsDone = true (Конец цикла).
         // Добавляется еще одно событие 0.0 (Count=3, Sum=30.0 -> Avg=10.0).
         // Относительная нагрузка: 10.0 / 100.0 = 0.10. Узел FnSelect выдает совпадение!
-        (07, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  Some("0_05-0_15")),
+        (07, 5000, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  Some("0_05-0_15")),
         // Следующий такт. opCycleIsDone = false. Каскад FnSelect уходит в пустоту (вернет None).
         (08, 100,  "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  None),
 
@@ -1367,9 +1342,9 @@ fn eval_cycle_load_range_str() {
         (09, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(60.0), None),
         (10, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(60.0), None),
         // Сброс (Count=2, Sum=60.0 -> Avg=30.0)
-        (11, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  None),
+        (11, 2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  None),
         // Финиш (Count=3, Sum=60.0 -> Avg=20.0). Относительная = 0.20
-        (12, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  Some("0_15-0_25")),
+        (12, 5000, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  Some("0_15-0_25")),
         // Холостой такт
         (13, 100,  "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),  None),
 
@@ -1381,10 +1356,9 @@ fn eval_cycle_load_range_str() {
         (14, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(390.0), None),
         (15, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(390.0), None),
         // Сброс (Count=2, Sum=390.0 -> Avg=195.0)
-        (16, 0,    "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),
+        (16, 2500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),
         // Финиш (Count=3, Sum=390.0 -> Avg=130.0). Относительная = 1.30
-        (17, 5500, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   Some("1_25")),
-        // Холостой такт
+        (17, 5000, "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   Some("1_25")),        // Холостой такт
         (18, 100,  "/App/ied14/db906_visual_data/Winch1.Load", Value::Real(0.0),   None),
     ];
     let flow = FlowContext::new();
