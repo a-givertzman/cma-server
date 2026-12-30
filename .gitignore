@@ -32,3 +32,8 @@ src/tests/**/*.jpeg
 # Temp files
 .~lock*
 .base-check
+
+assets/files
+
+AGENT.md
+.koda/

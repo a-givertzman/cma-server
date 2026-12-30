@@ -35,7 +35,7 @@ mod tcp_client {
         println!("\n{}", dbg);
         let test_duration = TestDuration::new(dbg, Duration::from_secs(10));
         test_duration.run().unwrap();
-        let port = TestSession::free_tcp_port_str();
+        let port = TestSession::free_tcp_port_str("127.0.0.1");
         let conf = serde_yaml::from_str(&format!(r#"
             service TcpClient:
                 cycle: 1 ms
@@ -97,7 +97,7 @@ mod tcp_client {
         let mut sent = vec![];
         let received = Arc::new(RwLock::new(vec![]));
         let handle = mock_tcp_server(addr.to_string(), iterations, received.clone());
-        thread::sleep(Duration::from_micros(100));
+        thread::sleep(Duration::from_millis(500));
         let tcp_client = services.get(&tcp_client_service_id).unwrap();
         log::debug!("Running service {}...", tcp_client_service_id);
         tcp_client.run().unwrap();
@@ -176,6 +176,7 @@ mod tcp_client {
                                         }
                                         ConnectionStatus::Closed(_err) => {
                                             log::warn!("TCP server | connection - closed");
+                                            break;
                                         }
                                     }
 

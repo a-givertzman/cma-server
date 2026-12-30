@@ -49,7 +49,7 @@ mod tcp_client {
                 send-to: /{}/MockMultiQueue.queue
         "#, dbg)).unwrap();
         let mut conf = TcpClientConf::from_yaml(dbg, &conf);
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         conf.address = addr.parse().unwrap();
         let iterations = 100;
         let test_data = RandomTestValues::new(
@@ -107,7 +107,7 @@ mod tcp_client {
         tcp_client.run().unwrap();
         log::debug!("Running service {} - ok", tcp_client_service_id);
         mock_tcp_server(addr.to_string(), iterations, test_data.clone(), sent.clone(), multi_queue.clone());
-        thread::sleep(Duration::from_micros(100));
+        thread::sleep(Duration::from_millis(500));
         let timer = Instant::now();
         log::debug!("Test - setup - ok");
         multi_queue.wait().unwrap();

@@ -22,7 +22,7 @@ pub struct UiPlot {
     points: IndexMap<String, Vec<[f64; 2]>>,
     events: Vec<String>,
     #[allow(unused)]
-    status: Rc<RefCell<ChangeNotify<UiStatus, String>>>,
+    status: Rc<RefCell<ChangeNotify<'static, UiStatus, String>>>,
 }
 //
 //
@@ -97,7 +97,7 @@ impl UiPlot {
     ///
     fn configure_text_styles(ctx: &egui::Context) {
         use FontFamily::{Monospace, Proportional};
-        let mut style = (*ctx.style()).clone();
+        let mut style = (*ctx.global_style()).clone();
         style.text_styles = [
             (TextStyle::Heading, FontId::new(24.0, Proportional)),
             // (heading2(), FontId::new(22.0, Proportional)),
@@ -107,7 +107,7 @@ impl UiPlot {
             (TextStyle::Button, FontId::new(16.0, Proportional)),
             (TextStyle::Small, FontId::new(8.0, Proportional)),
         ].into();
-        ctx.set_style(style);
+        ctx.set_global_style(style);
     }
     ///
     /// Generates different color
@@ -122,10 +122,10 @@ impl UiPlot {
 ///
 ///
 impl eframe::App for UiPlot {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ctx: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let window_size = match ctx.input(|i| i.viewport().inner_rect) {
             Some(rect) => rect,
-            None => ctx.input(|i: &egui::InputState| i.screen_rect),
+            None => ctx.input(|i: &egui::InputState| i.viewport_rect()),
         };
         let head_hight = 34.0;
         while let Ok(Some((name, value))) = self.input.try_recv() {

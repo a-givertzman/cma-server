@@ -1,7 +1,6 @@
+#[cfg(test)]
 use sal_core::dbg::Dbg;
 use sal_sync::services::conf::{ConfDuration, ConfDurationUnit};
-#[cfg(test)]
-
 use sal_sync::services::{entity::ToPoint, task::functions::{FnConfOptions, FnConfPointType, FnConfig}};
 use std::{sync::Once, time::Duration, rc::Rc, cell::RefCell};
 use debugging::session::{DebugSession, LogLevel};
@@ -38,7 +37,7 @@ fn elapsed() {
     let cycle = Rc::new(EvalCycle::new());
     let input = init_each("false", FnConfPointType::Bool, &cycle);
     let test_data = vec![
-        (10,
+        (20,
         vec![
             //   duration    value      target
             //   before, ms
@@ -48,34 +47,16 @@ fn elapsed() {
             (04,  05,      false,     true),
             (05,  01,      true,      true),
             (06,  01,      false,     true),
-            (07,  15,      false,     false),
+            (07,  30,      false,     false),
             (08,  01,      true,      true),
             (09,  01,      false,     true),
-            (10,  09,      false,     true),
-            (11,  05,      false,     false),
+            (10,  05,      false,     true),
+            (11,  30,      false,     false),
             (12,  01,      true,      true),
             (13,  01,      false,     true),
-            (14,  20,      false,     false),
+            (14,  40,      false,     false),
             (15,  01,      true,     true),
             (16,  10,      true,     true),
-        ]),
-        (25,
-        vec![
-            //   duration    value      target
-            //   before, ms
-            (21,  01,      false,     false),
-            (22,  01,      true,     true),
-            (23,  01,      false,      true),
-            (24,  20,      false,      true),
-            (25,  01,      true,     true),
-            (26,  01,      false,     true),
-            (27,  10,      false,     true),
-            (28,  16,      false,     false),
-            (29,  01,      true,     true),
-            (30,  01,      false,     true),
-            (31,  50,      false,     false),
-            (32,  10,      true,     true),
-            (33,  10,      true,     true),
         ]),
         (50,
         vec![
@@ -84,16 +65,34 @@ fn elapsed() {
             (21,  01,      false,     false),
             (22,  01,      true,     true),
             (23,  01,      false,      true),
-            (24,  30,      false,      true),
+            (24,  15,      false,      true),
             (25,  01,      true,     true),
             (26,  01,      false,     true),
-            (27,  20,      false,     true),
-            (28,  36,      false,     false),
+            (27,  15,      false,     true),
+            (28,  75,      false,     false),
             (29,  01,      true,     true),
             (30,  01,      false,     true),
-            (31,  51,      false,     false),
+            (31, 100,      false,     false),
             (32,  10,      true,     true),
             (33,  10,      true,     true),
+        ]),
+        (100,
+        vec![
+            //   duration    value      target
+            //   before, ms
+            (41,  01,      false,     false),
+            (42,  01,      true,     true),
+            (43,  01,      false,      true),
+            (44,  30,      false,      true),
+            (45,  01,      true,     true),
+            (46,  01,      false,     true),
+            (47,  30,      false,     true),
+            (48, 150,      false,     false),
+            (49,  01,      true,     true),
+            (50,  01,      false,     true),
+            (51, 200,      false,     false),
+            (52,  10,      true,     true),
+            (53,  10,      true,     true),
         ]),
     ];
     for (delay, test_data) in test_data {

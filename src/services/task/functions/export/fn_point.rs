@@ -19,8 +19,9 @@ use crate::{
 ///     history: r                              # Optional, r / w / rw
 ///     alarm: 1                                # Optional, 0..15
 ///     filters:                                # Optional, Filter conf, using such filter, point can be filtered immediately after input's parser
-///         threshold: 5.0                      #   absolute threshold delta
-///         factor: 0.1                         #   optional, multiplier for absolute threshold delta - in this case the delta will be accumulated
+///         threshold: 5.0                      #   absolute deadband: passes if |last - value| > threshold
+///         factor: 1.0                         #   deprecated, optional, integration rate, 1/s (0.0 or absent - absolute threshold only)
+///         tau: 1s                             #   optional, integration time constant (500ms, 1s, 2s)
 ///     comment: Point produced from the Task   # Optional
 ///     input: point real '/App/Load'           # Optional
 ///     send-to: /App/MultiQueue.in-queue       # Optional

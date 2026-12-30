@@ -305,7 +305,7 @@ impl UdpClient {
     //     match conf {
     //         Some(conf) => {
     //             Box::new(
-    //                 FilterThreshold::new(0i16, conf.threshold, conf.factor.unwrap_or(0.0))
+    //                 FilterThreshold::new(0i16, conf.threshold, conf.rate_per_sec())
     //             )
     //         }
     //         None => Box::new(FilterEmpty::new(0)),
@@ -317,7 +317,7 @@ impl UdpClient {
     //     match conf {
     //         Some(conf) => {
     //             Box::new(
-    //                 FilterThreshold::new(0.0f32, conf.threshold, conf.factor.unwrap_or(0.0))
+    //                 FilterThreshold::new(0.0f32, conf.threshold, conf.rate_per_sec())
     //             )
     //         }
     //         None => Box::new(FilterEmpty::<f32>::new(0.0)),
@@ -329,7 +329,7 @@ impl UdpClient {
     //     match conf {
     //         Some(conf) => {
     //             Box::new(
-    //                 FilterThreshold::new(0.0f64, conf.threshold, conf.factor.unwrap_or(0.0))
+    //                 FilterThreshold::new(0.0f64, conf.threshold, conf.rate_per_sec())
     //             )
     //         }
     //         None => Box::new(FilterEmpty::<f64>::new(0.0)),

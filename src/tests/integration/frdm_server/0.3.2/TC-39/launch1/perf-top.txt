@@ -1,0 +1,47 @@
+Samples: 965K of event 'cycles', 4000 Hz, Event count (approx.): 300399610551 lost: 0/0 drop: 0/0
+Overhead  Shared Object               Symbol
+  10.74%  libc.so.6                   [.] __sched_yield
+   7.93%  [kernel]                    [k] update_curr
+   7.22%  [kernel]                    [k] entry_SYSRETQ_unsafe_stack
+   6.40%  [kernel]                    [k] __calc_delta
+   6.11%  [kernel]                    [k] _raw_spin_lock
+   5.58%  [kernel]                    [k] __schedule
+   4.90%  [kernel]                    [k] native_sched_clock
+   4.73%  [kernel]                    [k] pick_next_task_fair
+   4.46%  [vdso]                      [.] 0x00000000000006b5
+   4.20%  [kernel]                    [k] pick_next_entity
+   3.46%  [kernel]                    [k] entry_SYSCALL_64
+   2.77%  [kernel]                    [k] do_sched_yield
+   2.67%  [kernel]                    [k] update_min_vruntime
+   2.60%  [kernel]                    [k] exit_to_user_mode_prepare
+   2.20%  [kernel]                    [k] rcu_note_context_switch
+   2.05%  [vdso]                      [.] __vdso_clock_gettime
+   1.83%  [kernel]                    [k] entry_SYSCALL_64_after_hwframe
+   1.68%  [kernel]                    [k] update_rq_clock
+   1.46%  [kernel]                    [k] do_syscall_64
+   1.23%  cma-server                  [.] <sal_sync::services::service::service_cycle::service_cycle::ServiceCycle>::wait
+   1.04%  libc.so.6                   [.] clock_gettime
+   1.04%  [kernel]                    [k] x64_sys_call
+   1.01%  [kernel]                    [k] entry_SYSCALL_64_safe_stack
+   0.93%  cma-server                  [.] <std::sys::pal::unix::time::Timespec>::now
+   0.80%  [kernel]                    [k] schedule
+   0.73%  [kernel]                    [k] yield_task_fair
+   0.72%  [kernel]                    [k] syscall_return_via_sysret
+   0.70%  [kernel]                    [k] intel_gpio_irq
+   0.64%  [kernel]                    [k] syscall_enter_from_user_mode
+   0.59%  [kernel]                    [k] sched_clock_cpu
+   0.50%  cma-server                  [.] <cma_server::services::frdm_service::rope_defect::rope_defect::RopeDefect as sal_sync::services::service::service::Service>::run:
+   0.48%  cma-server                  [.] <sal_sync::services::multi_queue::multi_queue::MultiQueue>::run_
+   0.47%  [kernel]                    [k] syscall_exit_to_user_mode
+   0.45%  cma-server                  [.] <kanal::signal::Signal<sal_sync::services::entity::point::point::Point>>::wait_timeout
+   0.45%  cma-server                  [.] <<sal_sync::thread_pool::scheduler::Scheduler>::spawn_internal<<cma_server::infra::api_client::ApiClient as sal_sync::services::s
+   0.44%  [kernel]                    [k] cpuacct_charge
+   0.44%  [kernel]                    [k] fpregs_assert_state_consistent
+   0.43%  [kernel]                    [k] cgroup_rstat_updated
+   0.36%  [kernel]                    [k] syscall_exit_to_user_mode_prepare
+   0.31%  [kernel]                    [k] __list_del_entry_valid
+   0.30%  [kernel]                    [k] _raw_spin_unlock
+   0.29%  [kernel]                    [k] __x64_sys_sched_yield
+   0.27%  [kernel]                    [k] amd_clear_divider
+   0.27%  [kernel]                    [k] check_cfs_rq_runtime
+   0.24%  [kernel]                    [k] __list_add_valid

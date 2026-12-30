@@ -113,9 +113,9 @@ service Task RecorderTask:
             input2: winch3LoadNom
     let craneIsActive:
         input fn TimerOffDelay:
-            delay: 50ms
+            delay: 5000ms
             input fn TimerOnDelay:
-                delay: 50ms
+                delay: 5000ms
                 input fn Ge:
                     input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
                         threshold: opCycleThreshold
@@ -123,9 +123,9 @@ service Task RecorderTask:
                     input2: opCycleThreshold
     let winch1IsActive:
         input fn TimerOffDelay:
-            delay: 50ms
+            delay: 5000ms
             input fn TimerOnDelay:
-                delay: 50ms
+                delay: 5000ms
                 input fn Ge:
                     input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
                         threshold: winch1OpCycleThreshold
@@ -133,9 +133,9 @@ service Task RecorderTask:
                     input2: winch1OpCycleThreshold
     let winch2IsActive:
         input fn TimerOffDelay:
-            delay: 50ms
+            delay: 5000ms
             input fn TimerOnDelay:
-                delay: 50ms
+                delay: 5000ms
                 input fn Ge:
                     input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
                         threshold: winch2OpCycleThreshold
@@ -143,9 +143,9 @@ service Task RecorderTask:
                     input2: winch2OpCycleThreshold
     let winch3IsActive:
         input fn TimerOffDelay:
-            delay: 50ms
+            delay: 5000ms
             input fn TimerOnDelay:
-                delay: 50ms
+                delay: 5000ms
                 input fn Ge:
                     input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
                         threshold: winch3OpCycleThreshold
@@ -207,6 +207,15 @@ service Task RecorderTask:
                 default fn Select:
                     select: winch3IsActive
                     input: winch3Load
+    #
+    # Export OperatingCycle "Started"
+    # Фиксирует начало цикла в БД, чтобы события (rec_operating_event) не оставались без родителя
+    fn Export ExportOperatingCycle:
+        enable opCycleIsStarted
+        send-to: /App/ApiClient.in-queue
+        input fn Sql:
+            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{opCycleId.timestamp}', '{opCycleId.timestamp}', 0) on conflict (id) do nothing;
+            opCycleId: opCycleId
     #
     # Average load of the active winch
     let activeWinchCycleAverageLoad:
@@ -703,7 +712,7 @@ service Task RecorderTask:
         #
         # Operating cycle
         input01 fn Sql:
-            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{start.timestamp}', '{stop.timestamp}', {alarmClass.value});
+            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{start.timestamp}', '{stop.timestamp}', {alarmClass.value}) on conflict (id) do update set timestamp_start = excluded.timestamp_start, timestamp_stop = excluded.timestamp_stop, alarm_class = excluded.alarm_class where rec_operating_cycle.timestamp_stop = rec_operating_cycle.timestamp_start;
             opCycleId: opCycleId
             start fn Hold:
                 input fn Select:
@@ -748,7 +757,6 @@ service Task RecorderTask:
     let craneLoadFiltered:
         input fn Threshold:
             threshold: craneLoadThreshold
-            factor: const real 0.05
             input: craneLoad
     #
     # Threshold for Winch1 load, used to compress leve data
@@ -769,7 +777,6 @@ service Task RecorderTask:
     let winch1LoadFiltered:
         input fn Threshold:
             threshold: winch1LoadThreshold
-            factor: const real 0.05
             input: winch1Load
     #
     # Threshold for Winch2 load, used to compress leve data
@@ -790,7 +797,6 @@ service Task RecorderTask:
     let winch2LoadFiltered:
         input fn Threshold:
             threshold: winch2LoadThreshold
-            factor: const real 0.05
             input: winch2Load
     #
     # Threshold for Winch3 load, used to compress leve data
@@ -811,7 +817,6 @@ service Task RecorderTask:
     let winch3LoadFiltered:
         input fn Threshold:
             threshold: winch3LoadThreshold
-            factor: const real 0.05
             input: winch3Load
     # #
     # # Export operating events into the database

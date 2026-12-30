@@ -17,6 +17,7 @@ service FrdmService:
         camera-offset: 5.5 m                        # camera position from the begin of the rope (hook side)
         defect-detection:
             normalize:
+                rotate: 90deg           # Optional, rotate input frame by specified angle: 90deg, -90deg, 180deg, etc.
                 cropping:
                     x: 175              # New left edge
                     y: 510              # New top edge
@@ -93,7 +94,7 @@ service FrdmService:
             pixel-format:  QOI_BayerRG8
             exposure:
                 auto: Off                   # Off / Continuous
-                time: 26000                   # microseconds
+                time: 120                   # microseconds
             auto-packet-size: true          # StreamAutoNegotiatePacketSize
             channel-packet-size: Max        # Maximizing packet size increases frame rate
             resend-packet: true             # StreamPacketResendEnable

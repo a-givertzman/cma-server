@@ -1,0 +1,147 @@
+~/development/cma-server$ cargo run --release -- --config src/tests/integration/frdm_server/0.3.2/TC-03/cma-config.yaml src/tests/integration/frdm_server/0.3.2/TC-03/frdm-config.yaml 2>/dev/null
+2026-12-22T11:03:40.908631Z  INFO cma_server::services::app::app: App.run | Configuration path: 'src/tests/integration/frdm_server/0.3.2/TC-03/cma-config.yaml'
+2026-12-22T11:03:40.908654Z  INFO cma_server::services::app::app: App.run | Configuration path: 'src/tests/integration/frdm_server/0.3.2/TC-03/frdm-config.yaml'
+2026-12-22T11:03:40.908657Z  INFO cma_server::conf::app::app_config: AppConfig.read | Reading configuration files...
+2026-12-22T11:03:40.908671Z  INFO cma_server::conf::app::app_config: AppConfig.read |    'src/tests/integration/frdm_server/0.3.2/TC-03/cma-config.yaml' - Ok
+2026-12-22T11:03:40.908696Z  INFO cma_server::conf::app::app_config: AppConfig.read |    'src/tests/integration/frdm_server/0.3.2/TC-03/frdm-config.yaml' - Ok
+2026-12-22T11:03:40.909059Z  INFO cma_server::conf::app::app_config: AppConfig.read | Reading configuration files - Ok
+2026-12-22T11:03:40.909763Z  INFO cma_server::services::app::app: /App.run | Starting application...
+2026-12-22T11:03:40.912210Z  INFO cma_server::services::app::app: /App.run |     Configuring services...
+2026-12-22T11:03:40.912219Z  INFO cma_server::services::app::app: /App.run |         Configuring service: MultiQueue()...
+2026-12-22T11:03:40.912630Z  INFO sal_sync::services::multi_queue::multi_queue_conf: /App/MultiQueue.new | ConfTree.get_send_to_many | Parameter 'send-to' - is empty
+2026-12-22T11:03:40.912662Z  INFO cma_server::services::app::app: /App.run |         Configuring service: MultiQueue() - ok
+
+2026-12-22T11:03:40.912666Z  INFO cma_server::services::app::app: /App.run |         Configuring service: CacheService(MainCache)...
+2026-12-22T11:03:40.912684Z  INFO cma_server::services::app::app: /App.run |         Configuring service: CacheService(MainCache) - ok
+
+2026-12-22T11:03:40.912687Z  INFO cma_server::services::app::app: /App.run |         Configuring service: VirtualDevice(VirtualIed15)...
+2026-12-22T11:03:40.919054Z  INFO cma_server::services::app::app: /App.run |         Configuring service: VirtualDevice(VirtualIed15) - ok
+
+2026-12-22T11:03:40.919060Z  INFO cma_server::services::app::app: /App.run |         Configuring service: ApiClient()...
+2026-12-22T11:03:40.919274Z  INFO cma_server::services::app::app: /App.run |         Configuring service: ApiClient() - ok
+
+2026-12-22T11:03:40.919279Z  INFO cma_server::services::app::app: /App.run |         Configuring service: FrdmService()...
+2026-12-22T11:03:40.919872Z  WARN cma_server::services::frdm_service::rope_defect::rope_defect_conf: /App/FrdmService/RopeDefectConf.new | No camera configurations
+2026-12-22T11:03:40.925381Z  INFO cma_server::services::app::app: /App.run |         Configuring service: FrdmService() - ok
+
+2026-12-22T11:03:40.925395Z  INFO cma_server::services::app::app: /App.run |     All services configured
+
+2026-12-22T11:03:41.025473Z  INFO sal_sync::services::services: /App/Services.run | Starting...
+2026-12-22T11:03:41.025559Z  INFO sal_sync::services::services: /App/Services.run | Preparing thread - ok
+2026-12-22T11:03:41.025602Z  INFO sal_sync::services::services: /App/Services.prepare_point_registry | Preparing Point's id's...
+2026-12-22T11:03:41.025624Z  INFO sal_sync::services::services: /App/Services.prepare_point_registry | Point's are chashed: false
+2026-12-22T11:03:41.025642Z  INFO sal_sync::services::services: /App/Services.prepare_point_registry | Preparing Point's id's - ok
+2026-12-22T11:03:41.075594Z  INFO sal_sync::services::services: /App/Services.run | Starting - ok
+2026-12-22T11:03:41.175712Z  INFO cma_server::services::app::app: /App.run |     Starting services...
+2026-12-22T11:03:41.175745Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/ApiClient...
+2026-12-22T11:03:41.175747Z  INFO cma_server::services::api_cient::api_client: /App/ApiClient.run | Starting...
+2026-12-22T11:03:41.175754Z  INFO cma_server::services::api_cient::api_client: /App/ApiClient.run | Starting - ok
+2026-12-22T11:03:41.175757Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/ApiClient - ok
+2026-12-22T11:03:41.275824Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/FrdmService...
+2026-12-22T11:03:41.275840Z  INFO cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | Starting...
+2026-12-22T11:03:41.275892Z  INFO cma_server::infra::api_client: /App/FrdmService/ApiClient.run | Starting...
+2026-12-22T11:03:41.275900Z  INFO cma_server::infra::api_client: /App/FrdmService/ApiClient.run | Starting - ok
+2026-12-22T11:03:41.275903Z  INFO cma_server::infra::api_client: /App/FrdmService/ApiClient.run | Waiting while starting...
+2026-12-22T11:03:41.287054Z  INFO cma_server::infra::api_client: /App/FrdmService/ApiClient.run | Starting - ok
+2026-12-22T11:03:41.287064Z  INFO cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | ApiClient ready
+2026-12-22T11:03:41.287104Z  INFO cma_server::services::frdm_service::rope_deprecation::rope_deprecation: /App/FrdmService/RopeDeprecation.run | Starting...
+2026-12-22T11:03:41.287129Z  INFO cma_server::services::frdm_service::rope_deprecation::rope_deprecation: /App/FrdmService/RopeDeprecation.run | Waiting while starting...
+2026-12-22T11:03:41.297212Z  INFO cma_server::services::frdm_service::rope_deprecation::rope_deprecation: /App/FrdmService/RopeDeprecation.run | Starting - ok
+2026-12-22T11:03:41.297230Z  INFO cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | RopeDeprecation ready
+2026-12-22T11:03:41.297234Z  WARN cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | No Camera's configured
+2026-12-22T11:03:41.297241Z  INFO cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Starting...
+2026-12-22T11:03:41.297267Z  INFO cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Waiting while starting...
+2026-12-22T11:03:41.397569Z  INFO cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Starting - ok
+2026-12-22T11:03:41.397615Z  INFO cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | Inputs ready
+2026-12-22T11:03:41.397617Z  INFO cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | Starting - Ok
+2026-12-22T11:03:41.397622Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/FrdmService - ok
+2026-12-22T11:03:41.497691Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/MainCache...
+2026-12-22T11:03:41.497706Z  INFO cma_server::services::cache::cache_service: /App/MainCache.run | Starting...
+2026-12-22T11:03:41.505791Z  INFO cma_server::services::cache::cache_service: /App/MainCache.run | Preparing thread...
+2026-12-22T11:03:41.505798Z  INFO cma_server::services::cache::cache_service: /App/MainCache.run | Starting - ok
+2026-12-22T11:03:41.505803Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/MainCache - ok
+2026-12-22T11:03:41.506863Z  INFO cma_server::services::cache::cache_service: /App/MainCache.load | Cache loaded (417 points) from: '"assets/cache/App/MainCache/cache.json"'
+2026-12-22T11:03:41.605895Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/MultiQueue...
+2026-12-22T11:03:41.605915Z  INFO sal_sync::services::multi_queue::multi_queue: /App/MultiQueue.run | Starting...
+2026-12-22T11:03:41.605958Z  INFO sal_sync::services::multi_queue::multi_queue: /App/MultiQueue.run | Preparing thread - Ok
+2026-12-22T11:03:41.656131Z  INFO sal_sync::services::multi_queue::multi_queue: /App/MultiQueue.run | Starting - Ok
+2026-12-22T11:03:41.656154Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/MultiQueue - ok
+2026-12-22T11:03:41.756229Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/VirtualIed15...
+2026-12-22T11:03:41.756268Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Starting...
+2026-12-22T11:03:41.759815Z  INFO cma_server::infra::api_client: /App/VirtualIed15/ApiClient.run | Starting...
+2026-12-22T11:03:41.759838Z  INFO cma_server::infra::api_client: /App/VirtualIed15/ApiClient.run | Starting - ok
+2026-12-22T11:03:41.759844Z  INFO cma_server::infra::api_client: /App/VirtualIed15/ApiClient.run | Starting - ok
+2026-12-22T11:03:41.759851Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | ApiClient ready
+2026-12-22T11:03:41.761155Z ERROR sal_sync::services::future::future: Sink.add | Send error: ReceiveClosed
+2026-12-22T11:03:41.765948Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Waiting while starting...
+2026-12-22T11:03:41.765960Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Starting...
+2026-12-22T11:03:41.766043Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Setup...
+2026-12-22T11:03:41.766048Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Setup - Ok
+2026-12-22T11:03:41.866027Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Starting - ok
+2026-12-22T11:03:41.866049Z  INFO cma_server::services::app::app: /App.run |         Starting service: /App/VirtualIed15 - ok
+2026-12-22T11:03:41.966120Z  INFO cma_server::services::app::app: /App.run |     All services started
+
+2026-12-22T11:03:41.966138Z  INFO cma_server::services::app::app: /App.run | Application started
+
+2026-12-22T11:03:41.966188Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/ApiClient' being finished...
+2026-12-22T11:03:42.266147Z  WARN cma_server::services::frdm_service::rope_deprecation::algorithm::booms: /App/FrdmService/RopeDeprecation/Booms.angles | Boom[0] 'Main-Boom':  Input '/App/ied14/db906_visual_data/Crane.BoomAngle' - Not found
+2026-12-22T11:03:42.766221Z  WARN cma_server::services::frdm_service::rope_deprecation::algorithm::bendings: /App/FrdmService/RopeDeprecation/Bendings.eval | Rope position isn't ready
+2026-12-22T11:03:43.266280Z  WARN cma_server::services::frdm_service::rope_deprecation::algorithm::bendings: /App/FrdmService/RopeDeprecation/Bendings.eval | Rope position isn't ready
+^C2026-12-22T11:03:47.322299Z  INFO cma_server::services::app::app: /App.run Received signal 2
+2026-12-22T11:03:47.322317Z  INFO cma_server::services::app::app: /App.run Application exit...
+2026-12-22T11:03:47.322342Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/ApiClient'...
+2026-12-22T11:03:47.322349Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/ApiClient' - Ok
+2026-12-22T11:03:47.322354Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/FrdmService'...
+2026-12-22T11:03:47.322367Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/FrdmService' - Ok
+2026-12-22T11:03:47.322371Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/MainCache'...
+2026-12-22T11:03:47.322375Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/MainCache' - Ok
+2026-12-22T11:03:47.322379Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/MultiQueue'...
+2026-12-22T11:03:47.322383Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/MultiQueue' - Ok
+2026-12-22T11:03:47.322387Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/VirtualIed15'...
+2026-12-22T11:03:47.322391Z  INFO cma_server::services::app::app: /App.run Stopping service '/App/VirtualIed15' - Ok
+2026-12-22T11:03:47.325974Z  INFO sal_sync::services::services: /App/Services.run | Exit
+2026-12-22T11:03:47.361227Z  INFO cma_server::infra::api_client: /App/VirtualIed15/ApiClient.run | Exit
+2026-12-22T11:03:47.370719Z  INFO sal_sync::services::multi_queue::multi_queue: /App/MultiQueue.run | Exit
+2026-12-22T11:03:47.370718Z  INFO cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Exit
+2026-12-22T11:03:47.370722Z  INFO cma_server::services::frdm_service::rope_deprecation::rope_deprecation: /App/FrdmService/RopeDeprecation.run | Exit
+2026-12-22T11:03:47.370985Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Cleaning...
+2026-12-22T11:03:47.370994Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Cleaning - Ok
+2026-12-22T11:03:47.370999Z  INFO cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | Exit
+2026-12-22T11:03:47.373443Z  INFO cma_server::services::cache::cache_service: /App/MainCache.run | Exit
+2026-12-22T11:03:47.375890Z  INFO cma_server::services::api_cient::api_client: /App/ApiClient.run | Exit
+2026-12-22T11:03:47.375960Z  INFO sal_sync::sync::handles: /App/ApiClient/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.375975Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/ApiClient' being finished - Ok
+2026-12-22T11:03:47.375981Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/FrdmService' being finished...
+2026-12-22T11:03:47.375990Z  INFO sal_sync::sync::handles: /App/FrdmService/Inputs/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.412043Z  INFO cma_server::infra::api_client: /App/FrdmService/ApiClient.run | Exit
+2026-12-22T11:03:47.412168Z  INFO sal_sync::sync::handles: /App/FrdmService/ApiClient/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.412184Z  INFO sal_sync::sync::handles: /App/FrdmService/RopeDeprecation/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.412189Z  INFO cma_server::services::frdm_service::frdm_service: /App/FrdmService.run | Exit
+2026-12-22T11:03:47.412193Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/FrdmService' being finished - Ok
+2026-12-22T11:03:47.412197Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/MainCache' being finished...
+2026-12-22T11:03:47.412203Z  INFO sal_sync::sync::handles: /App/MainCache/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.412206Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/MainCache' being finished - Ok
+2026-12-22T11:03:47.412210Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/MultiQueue' being finished...
+2026-12-22T11:03:47.412216Z  INFO sal_sync::sync::handles: /App/MultiQueue/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.412219Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/MultiQueue' being finished - Ok
+2026-12-22T11:03:47.412222Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/VirtualIed15' being finished...
+2026-12-22T11:03:47.412228Z  INFO sal_sync::sync::handles: /App/VirtualIed15/Handles.wait | "Finished 1 of 1 ('')"
+2026-12-22T11:03:47.412231Z  INFO cma_server::services::app::app: /App.run | Waiting for service '/App/VirtualIed15' being finished - Ok
+2026-12-22T11:03:47.412235Z  INFO cma_server::services::app::app: /App.run | Application exit - Ok
+
+2026-12-22T11:03:47.412263Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(2).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412263Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(13).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412276Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(3).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412268Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(9).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412290Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(7).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412281Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(10).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412324Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(1).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412361Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(8).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412361Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(5).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412284Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(12).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412388Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(11).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412391Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(6).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412395Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(15).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412361Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(14).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412401Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(16).new | Job queue closed. Shutting down
+2026-12-22T11:03:47.412365Z  INFO sal_sync::thread_pool::worker: /App/ThreadPool/Worker(4).new | Job queue closed. Shutting down

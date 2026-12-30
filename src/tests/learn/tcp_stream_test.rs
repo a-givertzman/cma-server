@@ -32,8 +32,7 @@ fn strean_bytes() {
     println!("\n{}", self_id);
     let test_duration = TestDuration::new(self_id, Duration::from_secs(10));
     test_duration.run().unwrap();
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let handle = server(&tcp_addr, vec![0, 1, 2, 3]).unwrap();
     thread::sleep(Duration::from_millis(100));
     match TcpStream::connect(tcp_addr) {
@@ -71,8 +70,7 @@ fn stream_read() {
     println!("\n{}", self_id);
     let test_duration = TestDuration::new(self_id, Duration::from_secs(10));
     test_duration.run().unwrap();
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let handle = server(&tcp_addr, vec![0, 1, 2, 3, 4]).unwrap();
     thread::sleep(Duration::from_millis(100));
     match TcpStream::connect(tcp_addr) {

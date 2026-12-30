@@ -4,8 +4,8 @@ use sal_sync::{services::{conf::{ConfTree, ServicesConf}, entity::Name, MultiQue
 use std::{sync::{Arc, Once}, thread, time::Duration};
 use testing::{
     entities::test_value::Value,
-    stuff::{max_test_duration::TestDuration, inc_test_values::IncTestValues},
     session::test_session::TestSession,
+    stuff::{max_test_duration::TestDuration, inc_test_values::IncTestValues},
 };
 use debugging::session::{DebugSession, LogLevel};
 use crate::{
@@ -49,8 +49,7 @@ fn keep_send() {
     );
     let test_data: Vec<Value> = test_data.collect();
     let total_count = test_data.len();
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let tp = ThreadPool::new(dbg, Some(8));
     let services = Arc::new(Services::new(dbg, ServicesConf::new(
         dbg, 
@@ -153,8 +152,7 @@ fn keep_receive() {
             retain:
         "#).unwrap()),
     ), Some(tp.scheduler())).unwrap());
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let conf = format!(r#"
         service TcpServer:
             cycle: 1 ms

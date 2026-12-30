@@ -1,5 +1,6 @@
 #[cfg(test)]
 
+use rand::RngExt;
 use sal_sync::{services::{
     conf::{ConfTree, ServicesConf}, entity::{
         Cot, Name, Object,
@@ -179,8 +180,7 @@ fn reject() {
     services.insert(mq_service.clone());
     //
     // Configuring TcpServer service
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_server_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_server_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let conf = format!(r#"
         service TcpServer:
             cycle: 1 ms
@@ -289,8 +289,7 @@ fn request_auth_secret() {
     //
     // Configuring TcpServer service
     let secret = "123!@#qwe";
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_server_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_server_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let conf = format!(r#"
         service TcpServer:
             cycle: 1 ms
@@ -455,8 +454,7 @@ fn request_points() {
     services.insert(mq_service.clone());
     //
     // Configuring TcpServer service
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_server_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_server_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let conf = format!(r#"
         service TcpServer:
             cycle: 1 ms
@@ -671,8 +669,7 @@ fn request_subscribe() {
     services.insert(mq_service.clone());
     //
     // Configuring TcpServer service
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_server_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_server_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let conf = format!(r#"
         service TcpServer:
             cycle: 1 ms
@@ -703,10 +700,11 @@ fn request_subscribe() {
     let services_ = services.clone();
     std::thread::spawn(move || {
         let all = services_.all();
+        let mut rnd = rand::rng();
         while !exit_.load(Ordering::Acquire) {
             for (key, _) in &all {
                 _ = services_.get(key);
-                std::thread::yield_now();
+                std::thread::sleep(Duration::from_millis(rnd.random_range(1..12)));
             }
         }
     });
@@ -785,8 +783,7 @@ fn auth_ssh() {
     services.insert(mq_service.clone());
     //
     // Configuring TcpServer service
-    let tcp_port = TestSession::free_tcp_port_str();
-    let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+    let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
     let conf = format!(r#"
         service TcpServer:
             cycle: 1 ms

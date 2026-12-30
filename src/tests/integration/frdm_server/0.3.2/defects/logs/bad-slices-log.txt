@@ -1,0 +1,44 @@
+2026-12-18T16:21:16.035379Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 253 | Index 247 | Input '/App/ied14/db906_visual_data/Winch1.Depth': Number(3298.44)
+2026-12-18T16:21:16.054097Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.302 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:16.054197Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 27498, Elapsed: 55.122µs
+2026-12-18T16:21:16.081045Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.302 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:16.090468Z DEBUG cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Event '/App/ied14/db906_visual_data/Winch1.Depth', value: Real(3298.44)
+
+2026-12-18T16:21:16.756679Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 265 | Index 259 | Input '/App/ied14/db906_visual_data/Winch1.Depth': Number(3298.56)
+2026-12-18T16:21:16.777026Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.304 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:16.777110Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 27499, Elapsed: 50.85µs
+2026-12-18T16:21:16.803876Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.304 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:16.811629Z DEBUG cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Event '/App/ied14/db906_visual_data/Winch1.Depth', value: Real(3298.56)
+
+2026-12-18T16:21:17.477932Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 277 | Index 271 | Input '/App/ied14/db906_visual_data/Winch1.Depth': Number(3298.68)
+2026-12-18T16:21:17.500120Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.306 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:17.500207Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 27500, Elapsed: 52.346µs
+2026-12-18T16:21:17.524455Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.312 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:17.532980Z DEBUG cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Event '/App/ied14/db906_visual_data/Winch1.Depth', value: Real(3298.68)
+
+2026-12-18T16:21:18.194843Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.311 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:18.194919Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 0, Elapsed: 50.141µs
+2026-12-18T16:21:18.199456Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 289 | Index 283 | Elapsed 5.349042ms Event.time 60ms
+2026-12-18T16:21:18.199464Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 289 | Index 283 | Input '/App/ied14/db906_visual_data/Winch1.Depth': Number(3298.8)
+2026-12-18T16:21:18.222688Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.308 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:18.222776Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 27501, Elapsed: 44.183µs
+2026-12-18T16:21:18.250322Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.307 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:18.254378Z DEBUG cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Event '/App/ied14/db906_visual_data/Winch1.Depth', value: Real(3298.8)
+
+2026-12-18T16:21:18.915708Z DEBUG cma_server::services::frdm_service::rope_deprecation::algorithm::deprecation: /App/FrdmService/RopeDeprecation/Deprecation.eval | pos 3298909.912109375 mm,  load 20 tonn
+2026-12-18T16:21:18.919259Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.309 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:18.919345Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 0, Elapsed: 52.282µs
+2026-12-18T16:21:18.921153Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 301 | Index 295 | Elapsed 5.624302ms Event.time 60ms
+2026-12-18T16:21:18.921161Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 301 | Index 295 | Input '/App/ied14/db906_visual_data/Winch1.Depth': Number(3298.92)
+2026-12-18T16:21:18.946655Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.308 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:18.946707Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 27502, Elapsed: 17.05µs
+2026-12-18T16:21:18.973396Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.308 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:18.975874Z DEBUG cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Event '/App/ied14/db906_visual_data/Winch1.Depth', value: Real(3298.92)
+
+2026-12-18T16:21:23.972371Z DEBUG cma_server::services::virtual_device::virtual_device: /App/VirtualIed15.run | row 385 | Index 379 | Input '/App/ied14/db906_visual_data/Winch1.Depth': Number(3299.76)
+2026-12-18T16:21:23.980216Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.317 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:23.980311Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 0, Elapsed: 50.642µs
+2026-12-18T16:21:24.008489Z DEBUG frdm_tools::infrostructure::arena::ac_device: /App/FrdmService/RopeDefectConf/Camera1/AcDevice(0).read | 1936x1464, 2.70 MB, 37.315 FPS\x1b[1A\x1b[2K\x1b[1A
+2026-12-18T16:21:24.008550Z DEBUG cma_server::services::frdm_service::rope_defect::rope_defect: /App/FrdmService/RopeDefect-0.detection | Rope slice 27509, Elapsed: 40.889µs
+2026-12-18T16:21:24.027062Z DEBUG cma_server::services::frdm_service::inputs: /App/FrdmService/Inputs.run | Event '/App/ied14/db906_visual_data/Winch1.Depth', value: Real(3299.76)
+2026-12-18T16:21:24.027070Z DEBUG cma_server::services::frdm_service::rope_defect::rope: /App/FrdmService/Inputs/Rope.detection | Rope position at camera: 3301081.68 mm (3301.082 m), index 27509, delta 1.68 mm

@@ -300,7 +300,7 @@ impl ModbusUnit {
         match conf {
             Some(conf) => {
                 Box::new(
-                    FilterThreshold::<i64>::new(None, conf.threshold, conf.factor.unwrap_or(0.0))
+                    FilterThreshold::<i64>::new(None, conf.threshold, conf.rate_per_sec())
                 )
             }
             None => Box::new(FilterEmpty::<i64>::new(None)),
@@ -312,7 +312,7 @@ impl ModbusUnit {
         match conf {
             Some(conf) => {
                 Box::new(
-                    FilterThreshold::<f32>::new(None, conf.threshold, conf.factor.unwrap_or(0.0))
+                    FilterThreshold::<f32>::new(None, conf.threshold, conf.rate_per_sec())
                 )
             }
             None => Box::new(FilterEmpty::<f32>::new(None)),
@@ -324,7 +324,7 @@ impl ModbusUnit {
     //     match conf {
     //         Some(conf) => {
     //             Box::new(
-    //                 FilterThreshold::new(0.0f64, conf.threshold, conf.factor.unwrap_or(0.0))
+    //                 FilterThreshold::new(0.0f64, conf.threshold, conf.rate_per_sec())
     //             )
     //         }
     //         None => Box::new(FilterEmpty::<f64>::new(0.0)),

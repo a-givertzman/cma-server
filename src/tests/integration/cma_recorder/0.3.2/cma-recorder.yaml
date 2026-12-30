@@ -1,0 +1,899 @@
+service Task RecorderTask:
+    wait-started: 100 ms
+    # retain:
+    #     mode: debug
+    cycle: 10 ms
+    in queue recv-queue:
+        max-length: 10000
+    subscribe:
+        /App/MultiQueue:                    # - multicast subscription to the MultiQueue
+            Inf:                            # - on points having Cot::Inf
+                - /App/ied13/db905_visual_data_fast/Winch1.LoadR0
+                - /App/ied13/db905_visual_data_fast/Winch2.LoadR0
+                - /App/ied13/db905_visual_data_fast/Winch3.LoadR0
+                - /App/ied14/db906_visual_data/Winch1.Load
+                - /App/ied14/db906_visual_data/Winch2.Load
+                - /App/ied14/db906_visual_data/Winch3.Load
+                - /App/ied14/db906_visual_data/Winch1.SWLProtection
+                - /App/ied14/db906_visual_data/Winch2.SWLProtection
+                - /App/ied14/db906_visual_data/Winch3.SWLProtection
+                - /App/ied14/db906_visual_data/CraneMode.AOPS
+                - /App/ied14/db906_visual_data/CraneMode.MOPS
+
+    #
+    # The nominal load of the crane, Ton
+    let craneLoadNom:
+        input: point real '/App/ied13/db905_visual_data_fast/Winch1.LoadR0' status ok # default 100000
+    #
+    # The nominal load of the Winch1, Ton
+    let winch1LoadNom:
+        input: point real '/App/ied13/db905_visual_data_fast/Winch1.LoadR0' status ok # default 100000
+    #
+    # The nominal load of the Winch2, Ton
+    let winch2LoadNom:
+        input: point real '/App/ied13/db905_visual_data_fast/Winch2.LoadR0' status ok # default 100000
+    #
+    # The nominal load of the Winch3, Ton
+    let winch3LoadNom:
+        input: point real '/App/ied13/db905_visual_data_fast/Winch3.LoadR0' status ok # default 100000
+    #
+    # The nominal load of the crane, Ton
+    let craneLoad:
+        input: point real '/App/ied14/db906_visual_data/Winch1.Load' status ok default 0.0
+    #
+    # The nominal load of the Winch1, Ton
+    let winch1Load:
+        input: point real '/App/ied14/db906_visual_data/Winch1.Load' status ok default 0.0
+    #
+    # The nominal load of the Winch2, Ton
+    let winch2Load:
+        input: point real '/App/ied14/db906_visual_data/Winch2.Load' status ok default 0.0
+    #
+    # The nominal load of the Winch3, Ton
+    let winch3Load:
+        input: point real '/App/ied14/db906_visual_data/Winch3.Load' status ok default 0.0
+    #
+    #
+    let winch1LoadLimiterTrip:
+        input: point bool '/App/ied14/db906_visual_data/Winch1.SWLProtection' status ok default false
+    #
+    #
+    let winch2LoadLimiterTrip:
+        input: point bool '/App/ied14/db906_visual_data/Winch2.SWLProtection' status ok default false
+    #
+    #
+    let winch3LoadLimiterTrip:
+        input: point bool '/App/ied14/db906_visual_data/Winch3.SWLProtection' status ok default false
+    #
+    # Crane AOPS triggered
+    let craneAopsTriggered:
+        input: point int '/App/ied14/db906_visual_data/CraneMode.AOPS' status ok default 0
+    #
+    # Crane MOPS triggered
+    let craneMopsTriggered:
+        input: point int '/App/ied14/db906_visual_data/CraneMode.MOPS' status ok default 0
+    #
+    # Crane load in relative units
+    let craneLoadRelative:
+        input fn Div:
+            input1: craneLoad
+            input2: craneLoadNom
+    # Winch1 load in relative units
+    let winch1LoadRelative:
+        input fn Div:
+            input1: winch1Load
+            input2: winch1LoadNom
+    # Winch2 load in relative units
+    let winch2LoadRelative:
+        input fn Div:
+            input1: winch2Load
+            input2: winch2LoadNom
+    # Winch3 load in relative units
+    let winch3LoadRelative:
+        input fn Div:
+            input1: winch3Load
+            input2: winch3LoadNom
+    #
+    # 5 % of the nominal crane load - used for Op Cycle detection
+    let opCycleThreshold:
+        input fn Mul:
+            input1: const real 0.05
+            input2: craneLoadNom
+    let winch1OpCycleThreshold:
+        input fn Mul:
+            input1: const real 0.05
+            input2: winch1LoadNom
+    let winch2OpCycleThreshold:
+        input fn Mul:
+            input1: const real 0.05
+            input2: winch2LoadNom
+    let winch3OpCycleThreshold:
+        input fn Mul:
+            input1: const real 0.05
+            input2: winch3LoadNom
+    let craneIsActive:
+        input fn TimerOffDelay:
+            delay: 50ms
+            input fn TimerOnDelay:
+                delay: 50ms
+                input fn Ge:
+                    input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
+                        threshold: opCycleThreshold
+                        input: craneLoad
+                    input2: opCycleThreshold
+    let winch1IsActive:
+        input fn TimerOffDelay:
+            delay: 50ms
+            input fn TimerOnDelay:
+                delay: 50ms
+                input fn Ge:
+                    input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
+                        threshold: winch1OpCycleThreshold
+                        input: winch1Load
+                    input2: winch1OpCycleThreshold
+    let winch2IsActive:
+        input fn TimerOffDelay:
+            delay: 50ms
+            input fn TimerOnDelay:
+                delay: 50ms
+                input fn Ge:
+                    input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
+                        threshold: winch2OpCycleThreshold
+                        input: winch2Load
+                    input2: winch2OpCycleThreshold
+    let winch3IsActive:
+        input fn TimerOffDelay:
+            delay: 50ms
+            input fn TimerOnDelay:
+                delay: 50ms
+                input fn Ge:
+                    input1 fn Threshold:                 # Triggering threshold of the operating cycle detection function on the input value based on the nominal value
+                        threshold: winch3OpCycleThreshold
+                        input: winch3Load
+                    input2: winch3OpCycleThreshold
+    #
+    # Detect if operating cycle is active (true - isActive, false - isNotActive)
+    let opCycleIsActive:
+        input fn Or:
+            input0: craneIsActive
+            input1: winch1IsActive  
+            input2: winch2IsActive  # ОТКЛЮЧИ несущестующие лебедки что бы не заглушить opCycleIsActive !!!
+            input3: winch3IsActive  # ОТКЛЮЧИ несущестующие лебедки что бы не заглушить opCycleIsActive !!!
+    #
+    # Returns one tic true if operating cycle is begins (isActive false -> true)
+    let opCycleIsStarted:
+        input fn RisingEdge:
+            input: opCycleIsActive
+    #
+    # Returns one tic true if operating cycle is finished (isActive true -> false)
+    let opCycleIsDone:
+        input fn FallingEdge:
+            input: opCycleIsActive
+    #
+    # Detect if pump is active (true - isActive, false - isNotActive)
+    let pumpIsActive:
+        input: opCycleIsActive
+    #
+    # Count the operating cycle ID (retained localy)
+    let opCycleId:
+        input fn Retain:
+            key: 'OperatingCycleId'
+            input fn Acc:
+                initial fn Retain:
+                    default: const int 0
+                    key: 'OperatingCycleId'
+                input: opCycleIsStarted
+    #
+    # Returns nominal load of the active winch
+    let activeWinchLoadNom:
+        input fn Select:
+            select: winch1IsActive
+            input: winch1LoadNom
+            default fn Select:
+                select: winch2IsActive
+                input: winch2LoadNom
+                default fn Select:
+                    select: winch3IsActive
+                    input: winch3LoadNom
+    #
+    # Returns load of the active winch
+    let activeWinchLoad:
+        input fn Select:
+            select: winch1IsActive
+            input: winch1Load
+            default fn Select:
+                select: winch2IsActive
+                input: winch2Load
+                default fn Select:
+                    select: winch3IsActive
+                    input: winch3Load
+    #
+    # Export OperatingCycle "Started"
+    # Фиксирует начало цикла в БД, чтобы события (rec_operating_event) не оставались без родителя
+    fn Export ExportOperatingCycle:
+        enable opCycleIsStarted
+        send-to: /App/ApiClient.in-queue
+        input fn Sql:
+            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{opCycleId.timestamp}', '{opCycleId.timestamp}', 0) on conflict (id) do nothing;
+            opCycleId: opCycleId
+    #
+    # Average load of the active winch
+    let activeWinchCycleAverageLoad:
+        input fn Hold:
+            input fn Average:
+                reset: opCycleIsStarted
+                input: activeWinchLoad   # ??? unit ???
+    #
+    # Max load in operating cycle of the active winch, ??? unit ???
+    let activeWinchCycleMaxLoad:
+        input fn Hold:
+            input fn Max:
+                reset: opCycleIsStarted
+                input: activeWinchLoad   # ??? unit ???
+    #
+    # Crane Average load in operating cycle, ??? unit ???
+    let craneCycleAverageLoad:
+        input fn Hold:
+            input fn Average:
+                reset: opCycleIsStarted
+                input: craneLoad   # ??? unit ???
+    #
+    # Crane Average load in operating cycle in relative units
+    let craneCycleAverageLoadRelative:
+        input fn Debug:
+            craneCycleAverageLoadRelative fn Div:
+                input1: craneCycleAverageLoad
+                input2: craneLoadNom
+    #
+    # Crane Max load in operating cycle, ??? unit ???
+    let craneCycleMaxLoad:
+        input fn Hold:
+            input fn Max:
+                reset: opCycleIsStarted
+                input: craneLoad   # ??? unit ???
+    # Crane Total load in operating cycle, ??? unit ???
+    let craneCycleTotalLoad:
+        input fn Hold:
+            input fn Max:
+                reset: opCycleIsStarted
+                input fn Add:    # ??? unit ???
+                    input1: winch1Load
+                    input2: winch2Load
+                    input3: winch3Load
+    # Winch1 Total load in operating cycle, ??? unit ???
+    let winch1CycleMaxLoad:
+        input fn Hold:
+            input fn Max:
+                reset: opCycleIsStarted
+                input: winch1Load    # ??? unit ???
+    # Winch2 Total load in operating cycle, ??? unit ???
+    let winch2CycleMaxLoad:
+        input fn Hold:
+            input fn Max:
+                reset: opCycleIsStarted
+                input: winch2Load    # ??? unit ???
+    # Winch1 Total load in operating cycle, ??? unit ???
+    let winch3CycleMaxLoad:
+        input fn Hold:
+            input fn Max:
+                reset: opCycleIsStarted
+                input: winch3Load    # ??? unit ???
+    # Winch1 Average load in operating cycle, ??? unit ???
+    let winch1CycleAverageLoad:
+        input fn Hold:
+            input fn Average:
+                reset: opCycleIsStarted
+                input: winch1Load   # ??? unit ???
+    #
+    # Winch1 Average load in operating cycle in relative units
+    let winch1CycleAverageLoadRelative:
+        input fn Div:
+            input1: winch1CycleAverageLoad
+            input2: winch1LoadNom
+    #
+    # Winch2 Average load in operating cycle, ??? unit ???
+    let winch2CycleAverageLoad:
+        input fn Hold:
+            input fn Average:
+                reset: opCycleIsStarted
+                input: winch2Load   # ??? unit ???
+    #
+    # Winch2 Average load in operating cycle in relative units
+    let winch2CycleAverageLoadRelative:
+        input fn Div:
+            input1: winch2CycleAverageLoad
+            input2: winch2LoadNom
+    #
+    # Winch3 Average load in operating cycle, ??? unit ???
+    let winch3CycleAverageLoad:
+        input fn Hold:
+            input fn Average:
+                reset: opCycleIsStarted
+                input: winch3Load   # ??? unit ???
+    #
+    # Winch3 Average load in operating cycle in relative units
+    let winch3CycleAverageLoadRelative:
+        input fn Div:
+            input1: winch3CycleAverageLoad
+            input2: winch3LoadNom
+    #
+    # Alarm class of the operating cycle
+    # Must be >0 if one of metric is alarmed
+    let alarmClass:
+        input fn PiecewiseLinear:
+            piecewise:
+                000.00: 0
+                000.99: 0
+                001.00: 1
+                009.99: 1
+                010.00: 2
+                099.99: 2
+                100.00: 4
+                999.99: 4
+            input fn Add:
+                # Alarm class 1 - Emergency Event
+                input1 fn Mul:
+                    input1: const int 1
+                    input2 fn ToInt:
+                        input fn Or:
+                            input1: winch1LoadLimiterTrip
+                            input2: winch2LoadLimiterTrip
+                            input3: winch3LoadLimiterTrip
+                            # Overload > 25 %
+                            input4 fn Ge:
+                                input1: craneCycleMaxLoad
+                                input2 fn Mul:
+                                    input1: const real 1.25
+                                    input2: craneLoadNom
+                # Alarm class 2 - Warning Event
+                input2 fn Mul:
+                    input1: const int 10
+                    input2 fn ToInt:
+                        input fn Or:
+                            # Overload in 10..25 %
+                            input1 fn And:
+                                input1 fn Ge:
+                                    input1: craneCycleMaxLoad
+                                    input2 fn Mul:
+                                        input1: const real 1.10
+                                        input2: craneLoadNom
+                                input2 fn Lt:
+                                    input1: craneCycleMaxLoad
+                                    input2 fn Mul:
+                                        input1: const real 1.25
+                                        input2: craneLoadNom
+
+                # Alarm class 2 - Importent Event
+                # ...to be extended
+    #
+    # crane-characteristic-number  |  текущее характеристическое число для крана
+    let craneEigenValue:
+        input fn Retain:
+            enable: opCycleIsDone
+            key: 'crane-characteristic-number'
+            input fn Add:
+                input1 fn Pow:
+                    input1 fn Div:
+                        input1: craneCycleMaxLoad
+                        input2: craneLoadNom
+                    input2: const real 3.0
+                input2 fn Retain:
+                    default: const real 0.0
+                    key: 'crane-characteristic-number'
+    #
+    # The duration of the crane operation cycle in seconds
+    let craneOperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: opCycleIsActive
+
+    #
+    # The duration of the winch1 operation cycle in seconds
+    let winch1OperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: winch1IsActive
+    #
+    # The duration of the winch2 operation cycle in seconds
+    let winch2OperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: winch2IsActive
+    #
+    # The duration of the winch3 operation cycle in seconds
+    let winch3OperatingCycleSecs:
+        input fn Timer:
+            reset: opCycleIsStarted
+            input: winch3IsActive
+
+    #
+    # winch1-characteristic-number  |  текущее характеристическое число лебедка 1
+    let winch1EigenValue:
+        input fn Retain:
+            enable: opCycleIsDone
+            key: 'winch1-characteristic-number'
+            input fn Add:
+                input1 fn Mul:
+                    input1 fn Pow:
+                        input1 fn Div:
+                            input1: winch1CycleMaxLoad
+                            input2: winch1LoadNom
+                        input2: const real 3.0
+                    input2: winch1OperatingCycleSecs
+                input2 fn Retain:
+                    default: const real 0.0
+                    key: 'winch1-characteristic-number'
+    #
+    # winch2-characteristic-number  |  текущее характеристическое число лебедка 2
+    let winch2EigenValue:
+        input fn Retain:
+            enable: opCycleIsDone
+            key: 'winch2-characteristic-number'
+            input fn Add:
+                input1 fn Mul:
+                    input1 fn Pow:
+                        input1 fn Div:
+                            input1: winch2CycleMaxLoad
+                            input2: winch2LoadNom
+                        input2: const real 3.0
+                    input2: winch2OperatingCycleSecs
+                input2 fn Retain:
+                    default: const real 0.0
+                    key: 'winch2-characteristic-number'
+    #
+    # winch3-characteristic-number  |  текущее характеристическое число лебедка 3
+    let winch3EigenValue:
+        input fn Retain:
+            enable: opCycleIsDone
+            key: 'winch3-characteristic-number'
+            input fn Add:
+                input1 fn Mul:
+                    input1 fn Pow:
+                        input1 fn Div:
+                            input1: winch3CycleMaxLoad
+                            input2: winch3LoadNom
+                        input2: const real 3.0
+                    input2: winch3OperatingCycleSecs
+                input2 fn Retain:
+                    default: const real 0.0
+                    key: 'winch3-characteristic-number'
+
+    let cycleLoadRange:
+        input fn Select:
+            select: opCycleIsDone
+            input fn PiecewiseStep:
+                piecewise:
+                    0.05..0.15: '0_05-0_15'
+                    0.15..0.25: '0_15-0_25'
+                    0.25..0.35: '0_25-0_35'
+                    0.35..0.45: '0_35-0_45'
+                    0.45..0.55: '0_45-0_55'
+                    0.55..0.65: '0_55-0_65'
+                    0.65..0.75: '0_65-0_75'
+                    0.75..0.85: '0_75-0_85'
+                    0.85..0.95: '0_85-0_95'
+                    0.95..1.05: '0_95-1_05'
+                    1.05..1.15: '1_05-1_15'
+                    1.15..1.25: '1_15-1_25'
+                    1.25..: '1_25'
+                input: craneCycleAverageLoadRelative
+
+    let winch1CycleLoadRange:
+        input fn Select:
+            select: opCycleIsDone
+            input fn PiecewiseStep:
+                piecewise:
+                    0.05..0.15: '0_05-0_15'
+                    0.15..0.25: '0_15-0_25'
+                    0.25..0.35: '0_25-0_35'
+                    0.35..0.45: '0_35-0_45'
+                    0.45..0.55: '0_45-0_55'
+                    0.55..0.65: '0_55-0_65'
+                    0.65..0.75: '0_65-0_75'
+                    0.75..0.85: '0_75-0_85'
+                    0.85..0.95: '0_85-0_95'
+                    0.95..1.05: '0_95-1_05'
+                    1.05..1.15: '1_05-1_15'
+                    1.15..1.25: '1_15-1_25'
+                    1.25..: '1_25'
+                input: winch1CycleAverageLoadRelative
+
+    let winch2CycleLoadRange:
+        input fn Select:
+            select: opCycleIsDone
+            input fn PiecewiseStep:
+                piecewise:
+                    0.05..0.15: '0_05-0_15'
+                    0.15..0.25: '0_15-0_25'
+                    0.25..0.35: '0_25-0_35'
+                    0.35..0.45: '0_35-0_45'
+                    0.45..0.55: '0_45-0_55'
+                    0.55..0.65: '0_55-0_65'
+                    0.65..0.75: '0_65-0_75'
+                    0.75..0.85: '0_75-0_85'
+                    0.85..0.95: '0_85-0_95'
+                    0.95..1.05: '0_95-1_05'
+                    1.05..1.15: '1_05-1_15'
+                    1.15..1.25: '1_15-1_25'
+                    1.25..: '1_25'
+                input: winch2CycleAverageLoadRelative
+
+    let winch3CycleLoadRange:
+        input fn Select:
+            select: opCycleIsDone
+            input fn PiecewiseStep:
+                piecewise:
+                    0.05..0.15: '0_05-0_15'
+                    0.15..0.25: '0_15-0_25'
+                    0.25..0.35: '0_25-0_35'
+                    0.35..0.45: '0_35-0_45'
+                    0.45..0.55: '0_45-0_55'
+                    0.55..0.65: '0_55-0_65'
+                    0.65..0.75: '0_65-0_75'
+                    0.75..0.85: '0_75-0_85'
+                    0.85..0.95: '0_85-0_95'
+                    0.95..1.05: '0_95-1_05'
+                    1.05..1.15: '1_05-1_15'
+                    1.15..1.25: '1_15-1_25'
+                    1.25..: '1_25'
+                input: winch3CycleAverageLoadRelative
+
+
+    ###############   Basic Metrics   ###############
+    #
+    #   table:      basic_metric
+    #
+    fn RecOpCycleMetric BasicMetric:
+        send-to: /App/ApiClient.in-queue
+        reset: opCycleIsStarted
+        op-cycle: opCycleIsActive
+        #
+        # ========= DEBUGGING =========
+        # debug-craneCycleAverageLoadRelative fn ToString:   
+        #     input: craneCycleAverageLoadRelative
+        # debug-craneCycleMaxLoad fn ToString:
+        #     input: craneCycleMaxLoad
+        #
+        #                !!! IN SECONDS
+        # 3.1.1   | real | crane-total-operating-secs  | общее количество часов работы крана (мото-секунды)
+        input311 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'crane-total-operating-secs';
+            input: craneOperatingCycleSecs
+        #
+        # 3.2.0 | real | pump-total-operating-secs   | общее количество часов работы насосной станции (мото-секунды)
+        input320 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'pump-total-operating-secs';
+            input fn Timer:
+                reset: opCycleIsStarted
+                input: pumpIsActive
+        #
+        # 3.2.1 | real | winch1-total-operating-secs | общее количество часов работы лебедки 1 (мото-секунды)
+        input321 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-total-operating-secs';
+            input: winch1OperatingCycleSecs
+        #
+        # 3.2.2 | real | winch2-total-operating-secs | общее количество часов работы лебедки 2 (мото-секунды)
+        input322 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-operating-secs';
+            input: winch2OperatingCycleSecs
+        #
+        # 3.2.3 | real | winch3-total-operating-secs | общее количество часов работы лебедки 3 (мото-секунды)
+        input323 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-operating-secs';
+            input: winch3OperatingCycleSecs
+        #
+        # 3.3 | int | total-operating-cycles-count | суммарное число рабочих циклов
+        input33 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'total-operating-cycles-count';
+            # input: opCycleIsDone
+        #
+        # 3.4  |  cycles-distribution-by-load-ranges  |  распределение циклов по диапазонам нагрузки
+        #
+        # 3.4.1  |  распределение циклов по диапазонам нагрузки для Крана
+        input34_1 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'cycles-{range.value}-load-range';
+            range: cycleLoadRange
+        input34_1_L fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = '{range.value}-load';
+            input: craneCycleAverageLoadRelative
+            range: cycleLoadRange
+        #
+        # 3.4.2  |  распределение циклов по диапазонам нагрузки для Лебедки 1
+        input34_2 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch1-cycles-{range.value}-load-range';
+            range: winch1CycleLoadRange
+        input34_2_L fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-{range.value}-load';
+            input: winch1CycleAverageLoadRelative
+            range: winch1CycleLoadRange
+        #
+        # 3.4.3  |  распределение циклов по диапазонам нагрузки для Лебедки 2
+        input34_3 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch2-cycles-{range.value}-load-range';
+            range: winch2CycleLoadRange
+        input34_3_L fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-{range.value}-load';
+            input: winch2CycleAverageLoadRelative
+            range: winch2CycleLoadRange
+        #
+        # 3.4.4  |  распределение циклов по диапазонам нагрузки для Лебедки 3
+        input34_4 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + 1)::TEXT where name = 'winch3-cycles-{range.value}-load-range';
+            range: winch3CycleLoadRange
+        input34_4_L fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-{range.value}-load';
+            input: winch3CycleAverageLoadRelative
+            range: winch3CycleLoadRange
+        #
+        # 3.5  |  real  |  crane-total-lifted-mass  |  суммарная масса поднятых грузов. тонн  |  0.0
+        input35 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'crane-total-lifted-mass';
+            input: craneCycleTotalLoad
+        #
+        # 3.5.1  |  real  |  winch1-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 1  |  0.0
+        input351 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-total-lifted-mass';
+            input: winch1CycleMaxLoad
+        #
+        # 3.5.2  |  real  |  winch2-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 2  |  0.0
+        input352 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-total-lifted-mass';
+            input: winch2CycleMaxLoad
+        #
+        # 3.5.3  |  real  |  winch3-total-lifted-mass  |  суммарная масса поднятых грузов лебедка 3
+        input353 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-total-lifted-mass';
+            input: winch3CycleMaxLoad
+        #
+        # 3.6.1  |  int  |  winch1-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 1
+        input361 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-load-limiter-trip-count';
+            input fn Acc:
+                input fn RisingEdge:
+                    input: winch1LoadLimiterTrip
+        #
+        # 3.6.2  |  int  |  winch2-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 2
+        input362 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-load-limiter-trip-count';
+            input fn Acc:
+                input fn RisingEdge:
+                    input: winch2LoadLimiterTrip
+        #
+        # 3.6.3  |  int  |  winch3-load-limiter-trip-count  |  количество срабатываний ограничителя грузоподъемности лебедка 3
+        input363 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-load-limiter-trip-count';
+            input fn Acc:
+                input fn RisingEdge:
+                    input: winch3LoadLimiterTrip
+        #
+        # 3.7  |  real  |  crane-characteristic-number  |  текущее характеристическое число для крана
+        input37 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'crane-characteristic-number';
+            input: craneEigenValue
+        #
+        # 3.7.1  |  real  |  winch1-characteristic-number  |  текущее характеристическое число лебедка 1
+        input371 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch1-characteristic-number';
+            input: winch1EigenValue
+        #
+        # 3.7.2  |  real  |  winch2-characteristic-number  |  текущее характеристическое число лебедка 2
+        input372 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch2-characteristic-number';
+            input: winch2EigenValue
+        #
+        # 3.7.3  |  real  |  winch3-characteristic-number  |  текущее характеристическое число лебедка 3
+        input373 fn Sql:
+            sql: update public.rec_basic_metric set value = (COALESCE(NULLIF(value, ''), '0')::NUMERIC + {input.value})::TEXT where name = 'winch3-characteristic-number';
+            input: winch3EigenValue
+        #
+        # 3.8  |  real  |  crane-load-spectrum-factor  |  коэффициент распределения нагрузок для крана
+        # implemented in the database
+        #
+        # 3.8.1  |  real  |  winch1-load-spectrum-factor  |  коэффициент распределения нагрузок лебедка 1
+        # implemented in the database
+        #
+        # 3.8.2  |  real  |  winch2-load-spectrum-factor  |  коэффициент распределения нагрузок лебедка 2
+        # implemented in the database
+        #
+        # 3.8.3  |  real  |  winch3-load-spectrum-factor  |  коэффициент распределения нагрузок лебедка 3
+
+
+    ###############   Operating Cycle + Metrics   ###############
+    #
+    #   table:      rec_operating_cycle
+    #   table:      rec_operating_metric
+    #
+    fn RecOpCycleMetric OpCycle:
+        send-to: /App/ApiClient.in-queue
+        reset: opCycleIsStarted
+        op-cycle: opCycleIsActive
+        # conf point OpCycleSql:
+        #     type: 'String'
+        #
+        # Operating cycle
+        input01 fn Sql:
+            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{start.timestamp}', '{stop.timestamp}', {alarmClass.value}) on conflict (id) do update set timestamp_start = excluded.timestamp_start, timestamp_stop = excluded.timestamp_stop, alarm_class = excluded.alarm_class where rec_operating_cycle.timestamp_stop = rec_operating_cycle.timestamp_start;
+            opCycleId: opCycleId
+            start fn Hold:
+                input fn Select:
+                    select: opCycleIsStarted
+                    input: activeWinchLoad
+            stop: activeWinchLoad
+            alarmClass: alarmClass
+        #
+        # Operating cycle metric 'Average Load'
+        input02 fn Sql:
+            sql: insert into public.rec_operating_metric (operating_cycle_id, metric_id, value) values ({opCycleId.value}, 'average_load', {input.value});
+            opCycleId: opCycleId
+            input: activeWinchCycleAverageLoad
+        #
+        # Operating cycle metric 'Max Load'
+        input03 fn Sql:
+            sql: insert into public.rec_operating_metric (operating_cycle_id, metric_id, value) values ({opCycleId.value}, 'max_load', {input.value});
+            opCycleId: opCycleId
+            input: activeWinchCycleMaxLoad
+
+
+    ###############   Operating Cycle Events (Live Data)   ###############
+    #
+    #   table:      operating_event
+    #
+    #
+    # Threshold for Crane load, used to compress leve data
+    let craneLoadThreshold:
+        input fn Mul:
+            input1: craneLoadNom
+            input2 fn PiecewiseLinear:
+                input: craneLoadRelative
+                piecewise:
+                    0.0: 0.3
+                    0.7: 0.1
+                    0.85: 0.05
+                    0.95: 0.01
+                    1.0: 0.005
+                    1.1: 0.001
+    #
+    # Crane load leve data compressed
+    let craneLoadFiltered:
+        input fn Threshold:
+            threshold: craneLoadThreshold
+            input: craneLoad
+    #
+    # Threshold for Winch1 load, used to compress leve data
+    let winch1LoadThreshold:
+        input fn Mul:
+            input1: winch1LoadNom
+            input2 fn PiecewiseLinear:
+                input: winch1LoadRelative
+                piecewise:
+                    0.0: 0.3
+                    0.7: 0.1
+                    0.85: 0.05
+                    0.95: 0.01
+                    1.0: 0.005
+                    1.1: 0.001
+    #
+    # Winch1 load leve data compressed
+    let winch1LoadFiltered:
+        input fn Threshold:
+            threshold: winch1LoadThreshold
+            input: winch1Load
+    #
+    # Threshold for Winch2 load, used to compress leve data
+    let winch2LoadThreshold:
+        input fn Mul:
+            input1: winch2LoadNom
+            input2 fn PiecewiseLinear:
+                input: winch2LoadRelative
+                piecewise:
+                    0.0: 0.3
+                    0.7: 0.1
+                    0.85: 0.05
+                    0.95: 0.01
+                    1.0: 0.005
+                    1.1: 0.001
+    #
+    # Winch2 load leve data compressed
+    let winch2LoadFiltered:
+        input fn Threshold:
+            threshold: winch2LoadThreshold
+            input: winch2Load
+    #
+    # Threshold for Winch3 load, used to compress leve data
+    let winch3LoadThreshold:
+        input fn Mul:
+            input1: winch3LoadNom
+            input2 fn PiecewiseLinear:
+                input: winch3LoadRelative
+                piecewise:
+                    0.0: 0.3
+                    0.7: 0.1
+                    0.85: 0.05
+                    0.95: 0.01
+                    1.0: 0.005
+                    1.1: 0.001
+    #
+    # Winch3 load leve data compressed
+    let winch3LoadFiltered:
+        input fn Threshold:
+            threshold: winch3LoadThreshold
+            input: winch3Load
+    # #
+    # # Export operating events into the database
+    # fn Export ExportCraneMopsEvent:
+    #     enable fn IsChangedValue:
+    #         input: craneMopsTriggered
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point CraneMopsEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'CraneMOPSEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: craneMopsTriggered
+
+    # fn Export ExportCraneAopsEvent:
+    #     enable fn IsChangedValue:
+    #         input: craneAopsTriggered
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point CraneAopsEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'CraneAOPSEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: craneAopsTriggered
+    # #
+    # fn Export ExportCraneLoadEvent:
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point CraneLoadEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'CraneLoadEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: craneLoadFiltered
+    # #
+    # fn Export ExportWinch1LoadEvent:
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point Winch1LoadEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch1LoadEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: winch1LoadFiltered
+    # #
+    # fn Export ExportWinch2LoadEvent:
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point Winch2LoadEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch2LoadEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: winch2LoadFiltered
+    # #
+    # fn Export ExportWinch3LoadEvent:
+    #     send-to: /App/ApiClient.in-queue
+    #     conf point Winch3LoadEvent:
+    #         type: String
+    #     input fn Sql:   
+    #         sql: insert into public.rec_operating_event (operating_cycle_id, timestamp, event_id, value, status) values ({opCycleId.value}, '{input.timestamp}', 'Winch3LoadEvent', {input.value}, 0);
+    #         opCycleId: opCycleId
+    #         input: winch3LoadFiltered
+
+
+
+    # # #
+    # # # ========= PLOTTING =========
+    # # fn Plot Plot1:
+    # #     # craneLoadNom: craneLoadNom
+    # #     craneLoad: craneLoad
+    # #     # craneLoadRelative: craneLoadRelative
+    # #     craneLoadFiltered: craneLoadFiltered
+    # #     # winch1LoadRelative: winch1LoadRelative
+    # #     # winch1LoadFiltered: winch1LoadFiltered
+    # #     # winch2LoadRelative: winch2LoadRelative
+    # #     # winch2LoadFiltered: winch2LoadFiltered
+    # #     # winch3LoadRelative: winch3LoadRelative
+    # #     # winch3LoadFiltered: winch3LoadFiltered
+    # #     craneMopsTriggered: craneMopsTriggered
+    # #     craneAopsTriggered: craneAopsTriggered
+    # #     opCycleIsActive: opCycleIsActive
+    # #     opCycleIsDone: opCycleIsDone

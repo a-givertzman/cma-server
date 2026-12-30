@@ -36,7 +36,7 @@ mod tcp_client_connect {
         println!("test success connection");
         let test_duration = TestDuration::new("tcp_client_connect/success_connection", Duration::from_secs(10));
         test_duration.run().unwrap();
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let timeout = Duration::from_millis(4500); // ms
         let exit = Arc::new(AtomicBool::new(false));
         let connect = TcpClientConnect::new(
@@ -117,7 +117,7 @@ mod tcp_client_connect {
         let test_duration = TestDuration::new("tcp_client_connect/failure_connection", Duration::from_secs(10));
         test_duration.run().unwrap();
         let timeout = Duration::from_millis(1500); // ms
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let exit = Arc::new(AtomicBool::new(false));
         let mut connect = TcpClientConnect::new("test", &addr, Duration::from_millis(500), Some(exit.clone()));
         let ok = Arc::new(AtomicBool::new(false));

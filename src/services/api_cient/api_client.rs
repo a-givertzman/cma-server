@@ -50,18 +50,16 @@ impl ApiClient {
     /// Reads all avalible at the moment items from the in-queue
     fn read_queue(dbg: &Dbg, recv: &Receiver<Point>, buffer: &mut RetainBuffer<Point>) {
         let max_read_at_once = 1000;
-        if !recv.is_empty() {
-            for _ in 0..max_read_at_once {
-                match recv.try_recv() {
-                    Ok(point) => match point {
-                        Some(point) => {
-                            log::trace!("{}.read_queue | point: {:?}", dbg, &point);
-                            buffer.push(point);
-                        }
-                        None => return,
+        for _ in 0..max_read_at_once {
+            match recv.try_recv() {
+                Ok(point) => match point {
+                    Some(point) => {
+                        log::trace!("{}.read_queue | point: {:?}", dbg, &point);
+                        buffer.push(point);
                     }
-                    Err(_) => return,
+                    None => return,
                 }
+                Err(_) => return,
             }
         }
     }

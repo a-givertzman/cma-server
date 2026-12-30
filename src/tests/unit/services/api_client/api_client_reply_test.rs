@@ -34,7 +34,7 @@ fn reply() {
     test_duration.run().unwrap();
     let mut conf = ApiClientConf::read(&dbg, path);
     // let addr = conf.address.clone();
-    // let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+    // let addr = "127.0.0.1:0".to_owned();
     let addr = "127.0.0.1:3232".to_owned();
     conf.address = addr.parse().unwrap();
     let tp = ThreadPool::new(&dbg, Some(12));
