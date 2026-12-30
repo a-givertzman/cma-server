@@ -208,6 +208,15 @@ service Task RecorderTask:
                     select: winch3IsActive
                     input: winch3Load
     #
+    # Export OperatingCycle "Started"
+    # Фиксирует начало цикла в БД, чтобы события (rec_operating_event) не оставались без родителя
+    fn Export ExportOperatingCycle:
+        enable opCycleIsStarted
+        send-to: /App/ApiClient.in-queue
+        input fn Sql:
+            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{opCycleId.timestamp}', '{opCycleId.timestamp}', 0) on conflict (id) do nothing;
+            opCycleId: opCycleId
+    #
     # Average load of the active winch
     let activeWinchCycleAverageLoad:
         input fn Hold:
@@ -703,7 +712,7 @@ service Task RecorderTask:
         #
         # Operating cycle
         input01 fn Sql:
-            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{start.timestamp}', '{stop.timestamp}', {alarmClass.value});
+            sql: insert into public.rec_operating_cycle (id, timestamp_start, timestamp_stop, alarm_class) values ({opCycleId.value}, '{start.timestamp}', '{stop.timestamp}', {alarmClass.value}) on conflict (id) do update set timestamp_start = excluded.timestamp_start, timestamp_stop = excluded.timestamp_stop, alarm_class = excluded.alarm_class where rec_operating_cycle.timestamp_stop = rec_operating_cycle.timestamp_start;
             opCycleId: opCycleId
             start fn Hold:
                 input fn Select:
