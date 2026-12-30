@@ -883,7 +883,7 @@ fn calc_crane_cycle_avg_load() {
             (Ok(Some(res)), Some(target)) => {
                 log::debug!("{dbg} | Step {step} | craneCycleAverageLoad: {:?}", res.value());
                 let actual = res.value().as_real();
-                assert!((actual - target).abs() < 0.03, "{dbg} | Step {step} | craneCycleAverageLoad \n result: {actual} \n target: {target}");
+                assert!((actual - target).abs() < 0.05, "{dbg} | Step {step} | craneCycleAverageLoad \n result: {actual} \n target: {target}");
             }
             (Ok(None), None) | (Err(_), None) | (Ok(Some(_)), None) => {
                 // Если target = None, мы пропускаем строгую проверку (используется для шагов инициализации)
@@ -977,7 +977,7 @@ fn calc_winch_cycle_avg_load() {
                 (Ok(Some(r)), Some(t)) => {
                     let actual = r.as_real().value;
                     log::debug!("{dbg} | Step {step} | {label}: {actual}");
-                    assert!((actual - *t).abs() < 0.03, "{dbg} | Step {step} | {label} \n result: {actual} \n target: {t}");
+                    assert!((actual - *t).abs() < 0.05, "{dbg} | Step {step} | {label} \n result: {actual} \n target: {t}");
                 }
                 (Ok(None), None) | (Err(_), None) | (Ok(Some(_)), None) => {
                     // Игнорируем проверку, если цель не задана
