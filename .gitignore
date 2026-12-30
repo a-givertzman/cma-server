@@ -34,3 +34,6 @@ src/tests/**/*.jpeg
 .base-check
 
 assets/files
+
+AGENT.md
+.koda/
