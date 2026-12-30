@@ -237,6 +237,7 @@ mod tests {
             assert!(result == target, "{dbg} | step {step} \nresult: {result}\ntarget: {target}");
             log::debug!("{dbg} | step {step}  elapsed: {:?}", time.elapsed());
         }
+        test_duration.exit();
     }
     ///
     /// Testing [RopeDefectConf].scale_slice_to_db() with the non-integer ratio
@@ -263,6 +264,7 @@ mod tests {
             assert!(result == target, "{dbg} | step {step} \nresult: {result}\ntarget: {target}");
             log::debug!("{dbg} | step {step}  elapsed: {:?}", time.elapsed());
         }
+        test_duration.exit();
     }
     ///
     /// Testing [RopeDefectConf].db_slices()
@@ -288,5 +290,6 @@ mod tests {
             assert!(result == target, "{dbg} | step {step} \nresult: {result}\ntarget: {target}");
             log::debug!("{dbg} | step {step}  elapsed: {:?}", time.elapsed());
         }
+        test_duration.exit();
     }
 }

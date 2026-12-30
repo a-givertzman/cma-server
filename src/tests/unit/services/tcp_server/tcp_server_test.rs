@@ -46,8 +46,7 @@ mod tcp_server {
         );
         let test_data: Vec<Value> = test_data.collect();
         let total_count = test_data.len();
-        let tcp_port = TestSession::free_tcp_port_str();
-        let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+        let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let tp = ThreadPool::new(dbg, Some(8));
         let services = Arc::new(Services::new(dbg, ServicesConf::new(
             dbg, 
@@ -146,8 +145,7 @@ mod tcp_server {
         );
         let test_data: Vec<Value> = test_data.collect();
         let total_count = test_data.len();
-        let tcp_port = TestSession::free_tcp_port_str();
-        let tcp_addr = format!("127.0.0.1:{}", tcp_port);
+        let tcp_addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let tp = ThreadPool::new(dbg, Some(8));
         let services = Arc::new(Services::new(dbg, ServicesConf::new(
             dbg, 

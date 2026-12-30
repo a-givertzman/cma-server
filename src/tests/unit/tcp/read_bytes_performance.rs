@@ -194,7 +194,7 @@ mod socket_read_performance {
         ];
         //
         //
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let received = Arc::new(AtomicUsize::new(0));
         let count = 10;
         let test_data_len = test_data.len();
@@ -243,7 +243,7 @@ mod socket_read_performance {
                 };
             }
         }
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let received = Arc::new(AtomicUsize::new(0));
         let test_data_len = test_data.len();
         let total = count * test_data_len;
@@ -293,7 +293,7 @@ mod socket_read_performance {
         }
         //
         // reading from stream.bytes
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let received = Arc::new(AtomicUsize::new(0));
         let test_data_len = test_data.len();
         let total = count * test_data_len;
@@ -343,7 +343,7 @@ mod socket_read_performance {
         }
         //
         // reading from BufReader<stream>
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         let received = Arc::new(AtomicUsize::new(0));
         // let count = 10000;
         let test_data_len = test_data.len();

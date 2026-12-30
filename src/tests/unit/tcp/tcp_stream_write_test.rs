@@ -76,9 +76,9 @@ mod tcp_stream_write {
             Some(10000),
             Box::new(MockStreamRead::new(self_id, test_data.clone())),
         );
-        let addr = "127.0.0.1:".to_owned() + &TestSession::free_tcp_port_str();
+        let addr = format!("127.0.0.1:{}", TestSession::free_tcp_port_str("127.0.0.1"));
         mock_tcp_server(addr.clone(), count, message_len, received.clone());
-        thread::sleep(Duration::from_micros(100));
+        thread::sleep(Duration::from_millis(500));
         let timer = Instant::now();
         while sent.load(Ordering::SeqCst) < count {
             // warn!("sent: {}/{}", sent, count);
@@ -212,6 +212,7 @@ mod tcp_stream_write {
                                 while received.lock().len() < count {
                                     let mut bytes = vec![0u8; message_len];
                                     match _socket.read(&mut bytes) {
+                                        Ok(0) => break,
                                         Ok(_) => {
                                             buffer.append(&mut bytes);
                                             if buffer.len() >= message_len {
